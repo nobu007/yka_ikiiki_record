@@ -240,3 +240,7 @@ playwright-report/
 .audit/
 /worktrees/
 
+
+# ai-hub monitoring drop (llm_analyzer.py writes a new timestamped file per run)
+# re-added by tas/auto-care/20261130 after b0bd945c rule was lost in 3c0c74d6
+data/llm_analysis_*.md

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-10-26T17:05:00.720328+00:00",
+  "verified_at": "2026-12-06T14:35:16Z",
   "long_term": {
     "summary": "教育現場で生徒の心の成長と学級文化を可視化し、本番利用・PostgreSQL永続化・耐久性・品質監視を実際の証拠で満たす。既存P1→P2→P3の順を維持する。",
     "source": "PURPOSE.md",
-    "source_hash": "git-blob:a9a79921b770dd9cdaafd30737010e01dd0e8f18",
+    "source_hash": "git-blob:74ecfd43d15559d7216fa9ed2339224de50a7f41",
     "updated_at": "2026-10-26"
   },
   "short_term": {

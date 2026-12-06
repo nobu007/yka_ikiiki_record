@@ -1,30 +1,52 @@
 // Shared change classification for self-hosted CI and Vercel previews.
 const { execFileSync } = require('node:child_process');
-const fs = require('node:fs');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 45000 }).trim();
 const mode = process.argv[2];
 try {
   let base;
-  if (mode === 'vercel-ignore' && process.env.VERCEL_GIT_COMMIT_REF === 'main') {
+  const changedPaths = (from) => git('diff', '--name-only', '--no-renames', '-z', from, 'HEAD').split('\0').filter(Boolean);
+  const config = (from) => JSON.parse(git('show', `${from}:vercel.json`));
+  const planningPaths = new Set([
+    'AGENTS.md', 'ORDER.md', 'EVAL.md', 'REPO_METADATA.json', 'docs/GOAL.md', 'docs/MILESTONES.md',
+  ]);
+  function vercelConfigOnly(from) {
+    const previous = config(from);
+    const current = config('HEAD');
+    delete previous.ignoreCommand;
+    delete current.ignoreCommand;
+    return JSON.stringify(previous) === JSON.stringify(current);
+  }
+  if (mode === 'vercel-ignore' && !process.env.VERCEL_GIT_COMMIT_REF) process.exit(1);
+  if (mode === 'vercel-ignore' && process.env.VERCEL_ENV === 'production') {
     base = process.env.VERCEL_GIT_PREVIOUS_SHA;
-    if (!base || !/^[0-9a-f]{40}$/.test(base)) process.exit(1);
-    git('cat-file', '-e', `${base}^{commit}`);
+    // The November 30 production attempts failed. When Vercel cannot
+    // supply a usable deployment revision, avoid rebuilding the same app
+    // for a planning update. A product diff against this revision builds.
+    const reviewedBase = '4802ee44ebc31279f9e24e53de7e08c362da9cdb';
+    if (!/^[0-9a-f]{40}$/.test(base || '')) {
+      base = reviewedBase;
+    } else {
+      try {
+        git('cat-file', '-e', `${base}^{commit}`);
+      } catch {
+        base = reviewedBase;
+      }
+    }
   } else {
-    const branch = process.env.CI_COMMIT_TARGET_BRANCH || 'main';
+    const branch = mode === 'vercel-ignore' ? 'main' : process.env.CI_COMMIT_TARGET_BRANCH || 'main';
     if (!/^[A-Za-z0-9_./-]+$/.test(branch) || branch.startsWith('-')) throw Error('invalid target branch');
     git('fetch', '--no-tags', 'origin', branch);
     base = git('merge-base', 'HEAD', 'FETCH_HEAD');
   }
-  const paths = git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0').filter(Boolean);
+  const paths = changedPaths(base);
   function policyOnly(path) {
+    if (planningPaths.has(path)) return true;
+    if (mode === 'vercel-ignore') {
+      return path === 'scripts/ci/routing.cjs' || (path === 'vercel.json' && vercelConfigOnly(base));
+    }
     if (path.startsWith('docs/') || path.endsWith('.md')) return true;
     if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh'].includes(path)) return true;
-    if (path !== 'vercel.json') return false;
-    const previous = JSON.parse(git('show', `${base}:vercel.json`));
-    const current = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
-    delete previous.ignoreCommand;
-    delete current.ignoreCommand;
-    return JSON.stringify(previous) === JSON.stringify(current);
+    return path === 'vercel.json' && vercelConfigOnly(base);
   }
   const docsOnly = paths.length > 0 && paths.every(policyOnly);
   if (mode === 'vercel-ignore') process.exit(docsOnly ? 0 : 1);

@@ -41,6 +41,14 @@ try {
   const paths = changedPaths(base);
   function policyOnly(path) {
     if (planningPaths.has(path)) return true;
+    if (path === '.vercelignore') {
+      // Only exposing this script is a policy change. Other ignore-rule
+      // changes can alter the files that are shipped with the application.
+      const previous = git('show', `${base}:.vercelignore`);
+      return git('show', 'HEAD:.vercelignore') === previous.replace(
+        /^scripts\/$/m, 'scripts/*\n!scripts/ci/\nscripts/ci/*\n!scripts/ci/routing.cjs',
+      );
+    }
     if (mode === 'vercel-ignore') {
       return path === 'scripts/ci/routing.cjs' || (path === 'vercel.json' && vercelConfigOnly(base));
     }

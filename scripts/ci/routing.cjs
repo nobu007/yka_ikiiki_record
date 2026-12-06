@@ -16,8 +16,7 @@ try {
     delete current.ignoreCommand;
     return JSON.stringify(previous) === JSON.stringify(current);
   }
-  if (mode === 'vercel-ignore' && !process.env.VERCEL_GIT_COMMIT_REF) process.exit(1);
-  if (mode === 'vercel-ignore' && process.env.VERCEL_ENV === 'production') {
+  if (mode === 'vercel-ignore') {
     base = process.env.VERCEL_GIT_PREVIOUS_SHA;
     // The November 30 production attempts failed. When Vercel cannot
     // supply a usable deployment revision, avoid rebuilding the same app
@@ -33,7 +32,7 @@ try {
       }
     }
   } else {
-    const branch = mode === 'vercel-ignore' ? 'main' : process.env.CI_COMMIT_TARGET_BRANCH || 'main';
+    const branch = process.env.CI_COMMIT_TARGET_BRANCH || 'main';
     if (!/^[A-Za-z0-9_./-]+$/.test(branch) || branch.startsWith('-')) throw Error('invalid target branch');
     git('fetch', '--no-tags', 'origin', branch);
     base = git('merge-base', 'HEAD', 'FETCH_HEAD');
@@ -57,13 +56,19 @@ try {
     return path === 'vercel.json' && vercelConfigOnly(base);
   }
   const docsOnly = paths.length > 0 && paths.every(policyOnly);
-  if (mode === 'vercel-ignore') process.exit(docsOnly ? 0 : 1);
+  if (mode === 'vercel-ignore') {
+    console.log(docsOnly ? 'Planning files only: skip application build.' : 'Planning-only scope not proven: build normally.');
+    process.exit(docsOnly ? 0 : 1);
+  }
   if (mode !== 'classify') throw Error('unknown mode');
   git('diff', '--check', base, 'HEAD');
   console.log(JSON.stringify({ base, head: git('rev-parse', 'HEAD'), paths, scope: docsOnly ? 'documentation-and-ci-policy' : 'application' }));
 } catch (error) {
   // Missing history/configuration cannot suppress an application build.
-  if (mode === 'vercel-ignore') process.exit(1);
+  if (mode === 'vercel-ignore') {
+    console.log('Could not read the compared Git revisions: build normally.');
+    process.exit(1);
+  }
   console.error(error.message);
   process.exit(1);
 }

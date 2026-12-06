@@ -7,7 +7,10 @@ _bmad/
 .spec-workflow/
 scripts_operations/
 scripts_python/
-scripts/
+scripts/*
+!scripts/ci/
+scripts/ci/*
+!scripts/ci/routing.cjs
 firmware/
 docs/
 metrics/

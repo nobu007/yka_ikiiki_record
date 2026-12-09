@@ -1082,3 +1082,4 @@ cat README.md(作業目的から必要に応じて全文参照)
 - **コード品質**: 静的解析エラー0件
 - **テストカバレッジ**: 90%以上
 - **ドキュメント整合性**: 100%
+- 共通運用の仕組みへの接続: 共通の配置・形式・profile・skill呼出契約は tas-repository-standard（`registry/standards.yaml`）が所有し、標準の維持と適用は `repository-standard-maintenance` skill に従う。本ファイルはその接続点であり、共通ルールは複製しない。接続は `tools/check_agents_wiring.py` で検証する。

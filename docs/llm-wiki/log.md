@@ -27,7 +27,7 @@ Each entry includes: date, change summary, validation evidence, and restoration 
 
 **Trigger**: `caretaker_chronic_failure` reported that `loop_md_commit` could not open `tools/commit_guard.py`.
 
-**Cause and changes**: The installed shared `commit-msg` hook resolves the target repository root and executes `python3 "$root/tools/commit_guard.py" --root "$root"`. The tracked checkout lacked that runner and its `COMMIT_GUARD.json` config, so the failure was deterministic rather than a transient runner or network error. Added the pinned standard runner, baseline guard rules, and the required repository environment and worker-entry files; linked the worker entry from `AGENTS.md`.
+**Cause and changes**: The target checkout's installed `.git/hooks/commit-msg` resolves the repository root and executes `python3 "$root/tools/commit_guard.py" --root "$root"`; the configured global hooksPath delegates to that repository hook. The tracked checkout lacked that runner and its `COMMIT_GUARD.json` config, so the failure was deterministic rather than a transient runner or network error. Added the pinned standard runner, baseline guard rules, and the required repository environment and worker-entry files; linked the worker entry from `AGENTS.md`.
 
 **Validation**: Reproduced the original missing-file invocation (exit 2 before the change); after staging the required files, ran the repository-local guard and the configured Git `commit-msg` hook successfully.
 

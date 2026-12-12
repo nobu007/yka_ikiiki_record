@@ -1,6 +1,6 @@
 # AGENTS.md - 汎用開発指示書
 
-作業順は [ORDER.md](ORDER.md)、次の一手は [docs/GOAL.md](docs/GOAL.md)、受け入れ条件は [EVAL.md](EVAL.md) を参照する。
+作業順は [ORDER.md](ORDER.md)、次の一手は [docs/GOAL.md](docs/GOAL.md)、受け入れ条件は [EVAL.md](EVAL.md)、標準ワーカー手順は [docs/DOT.md](docs/DOT.md) を参照する。
 
 # エラー予防プロトコル - SDEC×2SCV×ACR統合版
 

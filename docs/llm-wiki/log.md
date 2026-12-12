@@ -22,3 +22,15 @@ Each entry includes: date, change summary, validation evidence, and restoration 
 - Quarantine copies preserved at `/home/jinno/.local/state/tas_autopilot/dirty_care/yka_ikiiki_record/20261130/`
 
 **Remaining gap**: The ai-hub `scripts_operations/monitoring/llm_analyzer.py` producer continues writing timestamped drops. The gitignore guard prevents future dirtying, but the producer-side root cause belongs to ai-hub (noted in prior care commit b0bd945c).
+
+## 2026-12-12 — care: restore the repository-local commit-guard runtime
+
+**Trigger**: `caretaker_chronic_failure` reported that `loop_md_commit` could not open `tools/commit_guard.py`.
+
+**Cause and changes**: The installed shared `commit-msg` hook resolves the target repository root and executes `python3 "$root/tools/commit_guard.py" --root "$root"`. The tracked checkout lacked that runner and its `COMMIT_GUARD.json` config, so the failure was deterministic rather than a transient runner or network error. Added the pinned standard runner, baseline guard rules, and the required repository environment and worker-entry files; linked the worker entry from `AGENTS.md`.
+
+**Validation**: Reproduced the original missing-file invocation (exit 2 before the change); after staging the required files, ran the repository-local guard and the configured Git `commit-msg` hook successfully.
+
+**Restoration commands**: `git show 3ea59ef4c24183332ca09dd98a2ee05cfefc7a43:skills/repository-standard-maintenance/commit_guard.py` (pinned shared runner); `git show 3ea59ef4c24183332ca09dd98a2ee05cfefc7a43:skills/repository-standard-maintenance/commit_guard.baseline.json` (baseline rules).
+
+**Remaining boundary**: TAS owns the rollout and host hook installation. This repository now contains the runner that the installed hook expects; no shared hook or TAS code was changed.

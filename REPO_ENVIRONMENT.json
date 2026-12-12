@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "languages": [
+    {
+      "name": "node",
+      "package_manager": "pnpm",
+      "markers": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ]
+    }
+  ],
+  "generated": {
+    "by": "repo-env-scan/v1",
+    "at": "2026-12-12",
+    "evidence": [
+      "package.json",
+      "pnpm-lock.yaml"
+    ]
+  }
+}

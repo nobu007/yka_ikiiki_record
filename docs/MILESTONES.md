@@ -9,6 +9,11 @@ Evidence: pending。停止時点の既知事実はPURPOSE.mdの2026-10-26評価�
 Status: planned
 依存: 既存の実行・着地記録への読取権。次の作業: 上記照合を実施し、欠ける証拠と必要な判断を明記する。
 
+### Work W-MS001-01
+Status: ready
+Task: 読み取りのみでGitHub main・停止実行 `run-e10cf8a13bcd` の評価/着地記録・Vercelデプロイ記録を照合し、MS-001の対応表と不明項目（unknown）を整理する。
+Acceptance: MS-001の表（HEAD差分、source binding、失敗段階、根拠の所在、再現手順、Vercel/DB設定の有無、本番受入証拠の有無）が事実のみで記録され、不明項目がunknownとして残されている。
+
 ## MS-002: P1の本番利用・永続化を既存条件で受入
 Outcome: 既存P1に定めた本番URL、表示・API、PostgreSQL永続化を対象バージョンに結び付けて確認する。
 Acceptance: MS-001と既存P1の設定・実行権限が整った後、P1の手順と承認済みデータ範囲で検証結果を保存する。未実施・環境未設定・権限未確定を合格に数えない。

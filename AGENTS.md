@@ -1083,3 +1083,16 @@ cat README.md(作業目的から必要に応じて全文参照)
 - **テストカバレッジ**: 90%以上
 - **ドキュメント整合性**: 100%
 - 共通運用の仕組みへの接続: 共通の配置・形式・profile・skill呼出契約は tas-repository-standard（`registry/standards.yaml`）が所有し、標準の維持と適用は `repository-standard-maintenance` skill に従う。本ファイルはその接続点であり、共通ルールは複製しない。接続は `tools/check_agents_wiring.py` で検証する。
+
+## 8. 定期品質分析サマリ（40系: 2026-12-13時点）
+
+- **テストスイート**: Jest テストファイル数 227件（`npx jest --listTests`）
+- **直近30コミット内訳**: `feat` 0件 / `fix` 2件 / `test` 0件 / `docs` 6件 / `refactor` 0件 / `chore` 11件（その他11件、コード系コミット比率 6.7%）
+- **トレンド判定**: 停滞（直近30コミットが `chore`/`docs` 中心であり、機能・テストの追加が停止）
+- **TAS 制御面状態**: `onboarding_stage=registered`、`host_assignments` 未割当、`mode=paused`
+- **次の最適行動**:
+  1. 25系（`purpose_driven_executor`）または 24系（`stagnation_breaker`）による分類Aタスクの推進、または `PURPOSE.md` に基づく実装タスクの再開
+  2. TAS 制御面でのホスト割当・実行モード確認（人間操作が必要な場合は分類Cとして扱う）
+
+---
+**本セクションは 2026-12-13 時点の40系定期品質分析に基づく。**

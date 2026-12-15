@@ -50,22 +50,24 @@ export interface AuditLog {
   };
 
   /** Additional context about the operation */
-  metadata: {
-    /** Source of the operation (e.g., "api", "seed", "migration") */
-    source: string;
+  metadata: AuditLogMetadata;
+}
 
-    /** IP address of the requestor (if applicable) */
-    ipAddress?: string;
+export interface AuditLogMetadata {
+  /** Source of the operation (e.g., "api", "seed", "migration") */
+  source: string;
 
-    /** User agent of the requestor (if applicable) */
-    userAgent?: string;
+  /** IP address of the requestor (if applicable) */
+  ipAddress?: string;
 
-    /** Correlation ID for tracking related operations */
-    correlationId?: string;
+  /** User agent of the requestor (if applicable) */
+  userAgent?: string;
 
-    /** Additional custom metadata */
-    [key: string]: unknown;
-  };
+  /** Correlation ID for tracking related operations */
+  correlationId?: string;
+
+  /** Additional custom metadata */
+  [key: string]: unknown;
 }
 
 /**

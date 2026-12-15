@@ -15,6 +15,10 @@ export const RecordSchema = z.object({
   emotion: z.number().min(EMOTION_RANGES.MIN).max(EMOTION_RANGES.MAX),
   date: z.date(),
   student: z.string().min(1).max(100),
+  // Optional class name used for class-level trend analysis. Records from the
+  // Prisma repository do not persist this field; consumers fall back to
+  // "Unknown" when it is absent.
+  class: z.string().min(1).max(100).optional(),
   comment: z.string().max(500).optional(),
   createdAt: z.date().optional(),
   updatedAt: z.date().optional(),

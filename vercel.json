@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx next build",
+  "buildCommand": "pnpm exec prisma generate && npx next build",
   "devCommand": "npx next dev",
   "installCommand": "pnpm install --no-frozen-lockfile",
   "framework": "nextjs",

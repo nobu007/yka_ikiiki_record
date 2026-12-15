@@ -20,10 +20,15 @@ fi
 corepack enable
 corepack prepare pnpm@9 --activate
 pnpm install --frozen-lockfile
+# The zero-trust policy in .npmrc sets ignore-scripts=true, so the root
+# postinstall ("prisma generate") is skipped. Generate the Prisma client
+# explicitly: without it, next build fails type checking with
+# "Module '@prisma/client' has no exported member 'PrismaClient'".
+pnpm exec prisma generate
 cp .env.example .env
 export DATABASE_PROVIDER=mirage
 pnpm run build
 pnpm exec eslint .
-pnpm run test -- --runInBand
+pnpm exec jest --runInBand
 pnpm exec playwright install --with-deps
 pnpm run test:e2e

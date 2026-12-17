@@ -21,14 +21,23 @@ try {
     // The November 30 production attempts failed. When Vercel cannot
     // supply a usable deployment revision, avoid rebuilding the same app
     // for a planning update. A product diff against this revision builds.
-    const reviewedBase = '4802ee44ebc31279f9e24e53de7e08c362da9cdb';
+    // Prefer the merge-base with origin/main so the fallback never goes
+    // stale as main moves; the pinned SHA (main at 2026-12-16) is the last resort.
+    const reviewedBase = '3593fec38745650ddb87ce9e6b2a6532ab15ecf0';
+    const fallbackBase = () => {
+      try {
+        return git('merge-base', 'HEAD', 'refs/remotes/origin/main');
+      } catch {
+        return reviewedBase;
+      }
+    };
     if (!/^[0-9a-f]{40}$/.test(base || '')) {
-      base = reviewedBase;
+      base = fallbackBase();
     } else {
       try {
         git('cat-file', '-e', `${base}^{commit}`);
       } catch {
-        base = reviewedBase;
+        base = fallbackBase();
       }
     }
   } else {

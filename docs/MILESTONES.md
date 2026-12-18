@@ -1,18 +1,29 @@
 # 実行用マイルストーン
 
-長期計画の正本は[../PURPOSE.md](../PURPOSE.md)。既存のP1→P2→P3の順序を維持し、過去の品質数値を現在の合格として転記しない。
+長期計画とPlan IDの正本は[../ORDER.md](../ORDER.md)、北極星と優先順は[../PURPOSE.md](../PURPOSE.md)。既存のP1→P2→P3の順序を維持し、過去の品質数値を現在の合格として転記しない。
+専任ワーカー: [Dot 指示書](dot-worker-instructions.md)。
+
+## Plan ID と Work ID
+
+|Plan ID|計画ノード|Work ID|WorkのPlan Ref|
+|---|---|---|---|
+|`YIR-PLAN-P1-STOPPED-RUN`|[MS-001: 停止段階とデプロイ前提](#ms-001-停止段階とデプロイ前提を約30分で照合)|`W-MS001-01`|`YIR-PLAN-P1-STOPPED-RUN`|
+|`YIR-PLAN-P3-QUALITY-EVIDENCE`|[MS-004: P3の継続品質確認](#ms-004-p3の継続品質確認の証拠を更新)|`W-MS004-01`|`YIR-PLAN-P3-QUALITY-EVIDENCE`|
+
+WorkのPlan Refはこの表で解決する。Plan IDとWork IDは文言やcommitで変更しない。
 
 ## MS-001: 停止段階とデプロイ前提を約30分で照合
 Outcome: 現行コミット、元実行の評価/着地段階、P1の前提を証拠付きで対応づける。
 Acceptance: 読み取りのみでGitHub mainと既存実行copyのHEAD差分、元失敗実行とのsource binding、失敗した段階、根拠の所在、再現手順、Vercel/DB設定の有無（秘密値なし）、本番受入証拠の有無を表にし、不明をunknownで残す。ネットワークへの変更操作・デプロイ・停止解除はしない。
-Evidence: pending。停止時点の既知事実はPURPOSE.mdの2026-10-26評価を参照。
-Status: planned
-依存: 既存の実行・着地記録への読取権。次の作業: 上記照合を実施し、欠ける証拠と必要な判断を明記する。
+Evidence: 2026-12-17の照合結果と2026-12-18のHEAD確認を下記に記録。停止実行のsource bindingと失敗段階は未確認。
+Status: waiting
+依存: `run-e10cf8a13bcd` の評価/着地記録と入力revisionを所有する既存記録元から取得すること。提供後に停止段階の照合を再開する。停止状態は維持する。
 
 ### Work W-MS001-01
-Status: ready
-Task: 読み取りのみでGitHub main・停止実行 `run-e10cf8a13bcd` の評価/着地記録・Vercelデプロイ記録を照合し、MS-001の対応表と不明項目（unknown）を整理する。
-Acceptance: MS-001の表（HEAD差分、source binding、失敗段階、根拠の所在、再現手順、Vercel/DB設定の有無、本番受入証拠の有無）が事実のみで記録され、不明項目がunknownとして残されている。
+Plan Ref: `YIR-PLAN-P1-STOPPED-RUN`
+Status: waiting
+Task: 所有元から `run-e10cf8a13bcd` の評価/着地記録と入力revisionを取得し、現行mainとのsource bindingおよび停止段階を読み取りで照合する。
+Acceptance: 評価/着地記録、入力revision、失敗段階、根拠の所在、再現手順を確認できる形で記録し、欠ける値はunknownのままにする。取得できるまで実行・再開・デプロイを行わない。
 
 #### 照合結果（2026-12-17）
 
@@ -27,6 +38,17 @@ Acceptance: MS-001の表（HEAD差分、source binding、失敗段階、根拠�
 | 本番受入証拠 | unknown / 未確認。デプロイ済みURLでの表示・API応答・PostgreSQL永続化を示す実測証拠は見つかっていない。 | P1受入チェックリストは `PURPOSE.md` に記載。チェック項目の実行結果が必要。 |
 
 この照合ではGitHubの読み取りAPIとローカル記録だけを確認し、デプロイ、環境設定の変更、秘密値や生徒データへのアクセスは行っていない。MS-001の完了には停止実行の評価/着地記録と、Vercel/DB設定・P1受入結果の証拠取得が引き続き必要。
+
+#### 最新の入口・待機根拠（2026-12-18）
+
+|確認項目|観測・判定|根拠|
+|---|---|---|
+|GitHub `main` とこのcheckout|同一HEAD `732fcd89ea6a7ae32fe10874c4f17000a60e6665`。|`git rev-parse HEAD`; `git ls-remote origin refs/heads/main`。|
+|停止実行の一次記録|未取得。タスク入力に評価/着地記録やsource digestは含まれず、前回の限定検索でもrun記録は未発見。別の所管記録元に存在するかはunknown。|本タスクの入力と上記2026-12-17照合結果。解除条件は一次記録と入力revisionが所管記録元から提供されること。|
+
+### W-MS001-01 の待機条件
+
+このWorkは停止実行の評価/着地記録と入力revisionが利用可能になるまでwaiting。依頼者への同一判断依頼を反復せず、提供された証拠だけで再開する。repoのpaused状態、host割当、budget gateは変更しない。
 
 ## MS-002: P1の本番利用・永続化を既存条件で受入
 Outcome: 既存P1に定めた本番URL、表示・API、PostgreSQL永続化を対象バージョンに結び付けて確認する。
@@ -45,6 +67,17 @@ Status: blocked
 ## MS-004: P3の継続品質確認の証拠を更新
 Outcome: 既存P3の独立した継続品質確認について、現行HEADと実測値を対応づける。
 Acceptance: 既存権限・停止方針に従い、既存の品質監視結果の対象HEAD・測定日時・合否を照合し、不足を記録する。過去の1393テストや100点評価を現在の証明として流用しない。
-Evidence: pending。現行HEADに結び付く今回の実測は未確認。
+Evidence: `data/judgment_metrics.csv` はtracked sourceとして存在するが、現行HEADに結び付く測定値は未確認。
 Status: planned
-依存: P1/MS-002の完了には依存しない。既存の権限・停止方針を維持する。次の作業: 保存済み品質記録を読み取り、必要な検証と実施可否を整理する。今回の文書変更を実装・監視再開の許可としない。
+依存: P1/MS-002の完了には依存しない。既存の権限・停止方針を維持する。次の作業: W-MS004-01で保存済み品質記録を照合する。今回の計画更新は実装・監視再開の許可ではない。
+
+### Work W-MS004-01
+Status: ready
+Task: `data/judgment_metrics.csv` の最新保存測定を読み、timestamp・結果・記録内の対象revisionを現行published mainと照合してMS-004へ記録する。
+Acceptance: MS-004にsource fileのGit blob、最新測定timestampと結果、現行mainとのrevision一致またはunknownを記録する。過去の測定を現在の受入とせず、欠測はunknownのままにする。
+
+### W-MS004-01 のPlan Refと境界
+
+- Plan Ref: `YIR-PLAN-P3-QUALITY-EVIDENCE`。
+- 対象はtracked `data/judgment_metrics.csv` と計画記録の更新に限る。コード、環境、秘密値、生徒データ、本番Vercel/DBには触れず、テスト・build・監視ジョブも実行しない。
+- 2026-03-18付の古い行が存在することだけでは現行品質の証拠にならない。最新行とHEADの結び付きがない場合はその不足を記録する。

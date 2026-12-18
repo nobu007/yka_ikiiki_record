@@ -1,0 +1,64 @@
+{
+  "schema": "vercel-ignore-pr-verification/v2",
+  "main_sha": "d5b5f3cbae9cdd4e2f10db456ec67fd4fa031e5b",
+  "heads": [
+    {
+      "label": "90",
+      "head_sha": "c61e61c32a75e5258c061b28dcbe4535a88457af",
+      "merge_base_with_main": "3593fec38745650ddb87ce9e6b2a6532ab15ecf0",
+      "changed_paths": [
+        "AGENTS.md"
+      ],
+      "pr_head_own_script": {
+        "exit_code": 1,
+        "message": "Planning-only scope not proven: build normally.",
+        "vercel_action": "build"
+      },
+      "main_script_on_pr_head": {
+        "exit_code": 0,
+        "message": "Planning files only: skip application build.",
+        "vercel_action": "skip build"
+      }
+    },
+    {
+      "label": "91",
+      "head_sha": "ed5a891fb3af746ea2d41c3660ee4fde8fe04a55",
+      "merge_base_with_main": "3593fec38745650ddb87ce9e6b2a6532ab15ecf0",
+      "changed_paths": [
+        "AGENTS.md"
+      ],
+      "pr_head_own_script": {
+        "exit_code": 1,
+        "message": "Planning-only scope not proven: build normally.",
+        "vercel_action": "build"
+      },
+      "main_script_on_pr_head": {
+        "exit_code": 0,
+        "message": "Planning files only: skip application build.",
+        "vercel_action": "skip build"
+      }
+    },
+    {
+      "label": "92",
+      "head_sha": "0f389cc138ae86c4eb819f2ccbe74789c316940c",
+      "merge_base_with_main": "3593fec38745650ddb87ce9e6b2a6532ab15ecf0",
+      "changed_paths": [
+        "docs/MILESTONES.md"
+      ],
+      "pr_head_own_script": {
+        "exit_code": 1,
+        "message": "Planning-only scope not proven: build normally.",
+        "vercel_action": "build"
+      },
+      "main_script_on_pr_head": {
+        "exit_code": 0,
+        "message": "Planning files only: skip application build.",
+        "vercel_action": "skip build"
+      }
+    }
+  ],
+  "external_boundary": {
+    "vercel_logs": "Vercel build logs require Vercel authentication; the app-build failure cause was not observed. Conclusions rely on reproducing ignoreCommand locally.",
+    "rebase_required": "Vercel runs scripts/ci/routing.cjs from each PR head, so PR branches keep the old script until updated onto main; this verifier does not push or rebase them."
+  }
+}

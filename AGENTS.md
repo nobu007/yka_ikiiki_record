@@ -1084,15 +1084,15 @@ cat README.md(作業目的から必要に応じて全文参照)
 - **ドキュメント整合性**: 100%
 - 共通運用の仕組みへの接続: 共通の配置・形式・profile・skill呼出契約は tas-repository-standard（`registry/standards.yaml`）が所有し、標準の維持と適用は `repository-standard-maintenance` skill に従う。本ファイルはその接続点であり、共通ルールは複製しない。接続は `tools/check_agents_wiring.py` で検証する。
 
-## 8. 定期品質分析サマリ（40系: 2026-12-13時点）
+## 8. 定期品質分析サマリ（40系: 2026-12-17時点）
 
-- **テストスイート**: Jest 227 suites / 2,490 tests 全件通過（`./node_modules/.bin/jest --silent`）
-- **直近30コミット内訳**: `feat` 0件 / `fix` 2件 / `test` 0件 / `docs` 6件 / `refactor` 0件 / `chore` 12件（その他10件、コード系コミット比率 6.7%）
-- **トレンド判定**: 停滞（直近30コミットが `chore`/`docs` 中心であり、機能・テストの追加が停止）
-- **品質ゲート**: 既存テスト全件通過（2,490/2,490）で品質退行なし。`PURPOSE.md` の P1（本番デプロイ実行）は人間操作待ち（分類C）
-- **次の最適行動**:
-  1. 25系（`purpose_driven_executor`）または 24系（`stagnation_breaker`）による分類Aタスクの推進、または `PURPOSE.md` に基づく実装タスクの再開
-  2. 本番デプロイ（分類C）の人間操作実施、または TAS 制御面でのホスト割当・実行モード確認
+- **テストスイート**: Jest 227 suites / 2,490 tests 全件通過（`pnpm test -- --runInBand --silent`、exit 0）
+- **カバレッジ**: statements 94.96% / branches 87.27% / functions 94.36% / lines 95.03%。カバレッジ実行は個別閾値未達でexit 1。`AnomalyDetectionService` と `TrendAnalysis` に不足が残る
+- **直近30コミット内訳**: `feat` 0 / `fix` 3 / `test` 0 / `docs` 6 / `refactor` 0 / `chore` 11 / その他10。コード系比率10.0%（前回6.7%）、docs比率20.0%
+- **トレンド**: 混合。テスト数2,490と全体カバレッジ94.96%は2026-12-13記録から変化なし。コード系比率は改善したが低水準で、カバレッジ品質ゲートは未達
+- **分類Aタスク**: 残数・枯渇とも不明（計画台帳がこのcheckoutにない）。24系の停滞判定に必要な全条件は確認できないため、発動根拠なし
+- **次の最適行動**: `docs/GOAL.md` の MS-001 読み取り照合を継続しつつ、既存品質タスク経路で不足カバレッジの限定的な改善候補を扱う。P1の実環境操作・デプロイは既存の停止条件を維持
+- **証拠**: 固定分析記録 `.audit/quality_analysis.yml`、ai-hub観測 `data/observations/quality_analysis_yka_ikiiki_record.json`
 
 ---
-**本セクションは 2026-12-13 時点の40系定期品質分析に基づく。**
+**本セクションは2026-12-17の40系分析に基づく。カバレッジ基準未達を明示し、過去の実測値を現行合格として扱わない。**

@@ -21,9 +21,9 @@ Repository: yka_ikiiki_record
   states that recovery "is Linux-only and refuses incomplete process visibility
   or an operation in progress", so a visibility denial is a host-readiness
   boundary, not a per-repository Git hazard.
-- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch_git_guard.py sha256:d8d5ee1765c9a1d63245b3dd5605de7397bf38cd36930eb6b335abe604ca4990
-- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch.py sha256:dc462e20dba9648eba64fff57b76a53b2007d27732c813b48f4e26da35f94950
-- Evidence: yka_ikiiki_record:LOOP.md sha256:784c66f360c30c3c4c88ab84325f4e4a04a5368e7bef632c7455879e3bc6d2fa
+- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch_git_guard.py sha256:4200810cc83630f6eaf95596bea41770f9389fd7ab5e51df6812d4baea3e70e8
+- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch.py sha256:3417defe2b9a958edbaeb8876947b857df4cb3adf5ff21d3b3c711f0ac0ebdee
+- Evidence: yka_ikiiki_record:LOOP.md sha256:37ab94186149ac1d739e19d63aab9a822335adecf9ab75a3af7442b6df983263
 - Observation: The guard's `_assert_no_lock_owner()` proves lock ownership by
   reading `/proc/<pid>/fd` for every same-owner process. On this host
   `/proc/sys/kernel/yama/ptrace_scope` is `1`, so that read is denied for
@@ -64,7 +64,7 @@ Repository: yka_ikiiki_record
 - Change rule: when the host kernel visibility policy changes, re-check the
   fleet's `push_failed` backlog for the `host process visibility unavailable`
   signature before quaranting more `index.lock` files.
-- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch_git_guard.py sha256:d8d5ee1765c9a1d63245b3dd5605de7397bf38cd36930eb6b335abe604ca4990
+- Evidence: tas_autopilot:tas_autopilot/control_plane/post_dispatch_git_guard.py sha256:4200810cc83630f6eaf95596bea41770f9389fd7ab5e51df6812d4baea3e70e8
 - Observation: `/proc/sys/kernel/yama/ptrace_scope` reads `1` and
   `/proc/sys/kernel/hidepid` does not exist on this host; reading
   `/proc/163330/fd` for the same-uid `sshd` process raises `EACCES` for a
@@ -88,11 +88,14 @@ Repository: yka_ikiiki_record
   tas-repository-standard:`skills/repository-standard-maintenance/commit_guard.py`.
 - Change rule: when the pinned runner or baseline changes, use the TAS rollout
   to update this repository and verify the configured hook against the target
-  root; do not edit the host-wide hook as a repository fix.
-- Evidence: tas-repository-standard:skills/repository-standard-maintenance/SKILL.md sha256:1eff0dbb34d68d9864ba5c9dc6371e1a58f99b92d5c8685a27d6141ac01398d6
-- Evidence: tas-repository-standard:skills/repository-standard-maintenance/commit_guard.py sha256:65893e41d302fa22474e89c73ba46f70d85fb639e8d66e9c9f35f8bf63219b08
-- Evidence: yka_ikiiki_record:tools/commit_guard.py sha256:65893e41d302fa22474e89c73ba46f70d85fb639e8d66e9c9f35f8bf63219b08
+  root. If an external `core.hooksPath` does not delegate to the repository's
+  common hooks, stop installation and send the exact integration need to its
+  owner; do not edit host-wide Git configuration as a repository fix.
+- Evidence: tas-repository-standard:skills/repository-standard-maintenance/SKILL.md sha256:a74791d3546e22fe64d318a1799b581a39f9695da17199f9d269da772bd43b7e
+- Evidence: tas-repository-standard:skills/repository-standard-maintenance/commit_guard.py sha256:6500dd9caaecc17fcde89e5e433167c8645f0e13fd98c88f68a4e4da9c2e16ce
+- Evidence: yka_ikiiki_record:tools/commit_guard.py sha256:6500dd9caaecc17fcde89e5e433167c8645f0e13fd98c88f68a4e4da9c2e16ce
 - Evidence: yka_ikiiki_record:COMMIT_GUARD.json sha256:1cec5cdfd129803b67e5e68cdadb16680c859c15e2735f8e5a0931d8b026da23
-- Observation: The target checkout's installed `.git/hooks/commit-msg` invokes `python3 "$root/tools/commit_guard.py" --root "$root"`; the configured global hooksPath delegates to that repository hook.
-- Observation: At the failing checkout revision, that target path and `COMMIT_GUARD.json` were absent; directly invoking the reported path reproduced Python's `can't open file` error with exit code 2. The fix adds the pinned runtime and baseline config to the repository.
-- Observation: The baseline requires the repository-local guard runtime plus the registered environment and worker entry files. After these paths were staged, `python3 tools/commit_guard.py --root .` and the installed `commit-msg` hook both exited 0; the subsequent care commit also passed its hook.
+- Observation: In the 2026-12-19 rollout worktree, global `core.hooksPath` resolves to `/dev/null`. The pinned installer exited 2 with “no hook files were changed” because Git would not run the repository common hook; host integration is still required.
+- Observation: On 2026-12-12, the failing checkout lacked `tools/commit_guard.py` and `COMMIT_GUARD.json`; the reported runner invocation failed with exit 2. That rollout added the pinned runtime and baseline config, and its local guard and then-configured hook passed.
+- Observation: The baseline requires the repository-local guard runtime plus the registered environment and worker entry files. This rollout retains the exact baseline rule file and updates the runner to the pinned bundle.
+- Follow-up: [ ] Host Git configuration owner — make the effective `core.hooksPath` delegate to this repository's common hooks (or select that common hooks path) without bypassing the configured host policy. Completion condition: `python3 tools/commit_guard.py --root . --install` succeeds and a normal commit invokes the installed guard.

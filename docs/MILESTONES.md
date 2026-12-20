@@ -1,6 +1,17 @@
 # 実行用マイルストーン
 
-長期計画の正本は[../PURPOSE.md](../PURPOSE.md)。既存のP1→P2→P3の順序を維持し、過去の品質数値を現在の合格として転記しない。
+長期計画の正本は [GOAL_LONG_TERM.md](GOAL_LONG_TERM.md)（全体計画・Plan ID定義）。北極星と優先順は[../PURPOSE.md](../PURPOSE.md)。既存のP1→P2→P3の順序を維持し、過去の品質数値を現在の合格として転記しない。
+
+## Plan ID と Work ID
+
+|Plan ID|計画ノード|Work IDs|
+|---|---|---|
+|PLAN-YKA-001|[停止段階とデプロイ前提の照合](GOAL_LONG_TERM.md#事業ゴールと計画idの対応)（MS-001）|W-MS001-01|
+|PLAN-YKA-002|[P1本番利用・永続化の受入](GOAL_LONG_TERM.md#事業ゴールと計画idの対応)（MS-002）|未発行（blocked、Human Operator待ち）|
+|PLAN-YKA-003|[P2改善の実利用照合](GOAL_LONG_TERM.md#事業ゴールと計画idの対応)（MS-003）|未発行（MS-002完了後）|
+|PLAN-YKA-004|[P3品質記録の証拠更新](GOAL_LONG_TERM.md#事業ゴールと計画idの対応)（MS-004）|未発行（planned）|
+
+各Workの `Plan Ref` はこの表のPlan IDへ対応する。Work本文は TAS公開形式上 `Status` / `Task` / `Acceptance` の3行固定とするため、Plan Ref・証拠・補足は本表か別のレベル1〜3見出し配下に置く。
 
 ## MS-001: 停止段階とデプロイ前提を約30分で照合
 Outcome: 現行コミット、元実行の評価/着地段階、P1の前提を証拠付きで対応づける。
@@ -14,7 +25,7 @@ Status: ready
 Task: 読み取りのみでGitHub main・停止実行 `run-e10cf8a13bcd` の評価/着地記録・Vercelデプロイ記録を照合し、MS-001の対応表と不明項目（unknown）を整理する。
 Acceptance: MS-001の表（HEAD差分、source binding、失敗段階、根拠の所在、再現手順、Vercel/DB設定の有無、本番受入証拠の有無）が事実のみで記録され、不明項目がunknownとして残されている。
 
-#### 照合結果（2026-12-17）
+### W-MS001-01 照合結果（2026-12-17）
 
 | 確認項目 | 観測・判定 | 根拠 / 再現手順 |
 | --- | --- | --- |

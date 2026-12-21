@@ -1,5 +1,4 @@
-import { describe, it, expect } from "@jest/globals";
-import { UserSchema, UserRole } from "@/schemas/api";
+import { UserSchema } from "@/schemas/api";
 
 const validUser = {
   id: 1,
@@ -30,7 +29,7 @@ describe("User Entity", () => {
       const result = UserSchema.safeParse(invalidUser);
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].path).toContain("email");
+        expect(result.error.issues[0]?.path).toContain("email");
       }
     });
 
@@ -203,7 +202,7 @@ describe("User Entity", () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.createdAt).toBeInstanceOf(Date);
-        expect(result.data.createdAt.toISOString()).toBe(
+        expect(result.data.createdAt?.toISOString()).toBe(
           "2026-01-01T00:00:00.000Z"
         );
       }
@@ -218,7 +217,7 @@ describe("User Entity", () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.updatedAt).toBeInstanceOf(Date);
-        expect(result.data.updatedAt.toISOString()).toBe(
+        expect(result.data.updatedAt?.toISOString()).toBe(
           "2026-01-01T12:00:00.000Z"
         );
       }

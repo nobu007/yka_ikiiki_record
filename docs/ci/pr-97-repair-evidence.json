@@ -1,0 +1,81 @@
+{
+  "schema": "pr-97-repair-evidence/v1",
+  "task_id": "tas-task-efbf15579901256403be719078cc28ef75cd0d0da3a95bb97bf1f1ae32664697",
+  "reported_failure": {
+    "pr": 97,
+    "head_sha": "62281e4b460d02a0c1b81d0d9a0f3798b2f5fe4a",
+    "checks_failed": [
+      "Vercel – yka-ikiiki-record",
+      "Vercel – yka-ikiiki-record-hmbh"
+    ]
+  },
+  "root_causes": [
+    {
+      "id": "RC1",
+      "summary": "vercel-ignore mode in scripts/ci/routing.cjs used a narrower policy allowlist than classify mode, so documentation-only PRs (docs/*.md) forced Vercel application builds.",
+      "fix": "Removed the mode-specific narrowing block; both modes now share one policy allowlist (planning docs, docs/** and *.md, CI policy scripts, config-only vercel.json)."
+    },
+    {
+      "id": "RC2",
+      "summary": "Production build broken since 2026-03-30: src/schemas/api.ts exports UserRole as a zod VALUE only, while domain/application code uses `UserRole` as a TYPE (TS2749/TS6133), plus 391 further strict-mode type errors blocking every `next build`.",
+      "fix": "Added `export type UserRole = z.infer<typeof UserRole>` in src/schemas/api.ts and repaired all remaining type errors across domain, application, infrastructure, and test layers without changing runtime behavior (jest baseline stayed green throughout)."
+    }
+  ],
+  "verification": {
+    "tsc": {
+      "command": "pnpm exec tsc --noEmit",
+      "baseline_at_merge_base": {
+        "merge_base": "732fcd89",
+        "error_count": 392,
+        "first_errors": [
+          "src/application/services/AuthorizationService.ts(2,1): TS6133 'UserRole' is declared but its value is never read.",
+          "src/application/services/AuthorizationService.ts(29,17): TS2749 'UserRole' refers to a value, but is being used as a type here."
+        ]
+      },
+      "after_repair": { "error_count": 0 }
+    },
+    "build": {
+      "mirage": {
+        "command": "DATABASE_PROVIDER=mirage pnpm run build",
+        "exit_code": 0,
+        "routes": "18 routes compiled (7 static, 11 dynamic api)"
+      },
+      "vercel_equivalent_prisma": {
+        "command": "env -u DATABASE_URL DATABASE_PROVIDER=prisma pnpm exec next build",
+        "exit_code": 0,
+        "note": "DATABASE_URL absence is safe at build time: env validation runs only inside dynamic API route handlers, never at module/static-generation scope."
+      }
+    },
+    "jest": { "command": "pnpm exec jest --runInBand", "passed": 2490, "failed": 0, "total": 2490 },
+    "eslint": {
+      "command": "pnpm exec eslint .",
+      "baseline_errors": 10,
+      "after_repair": { "error_count": 0 },
+      "note": "The 10 pre-existing errors (8 unused destructured keys in NotificationProvider.test.ts, 2 no-var in ambient `declare global` blocks) would have failed the app-lane CI lint gate on any application-scope PR; repaired in the same pass."
+    },
+    "routing": {
+      "node_test": { "command": "node --test scripts/ci/routing.test.cjs", "passed": 4, "failed": 0 },
+      "pr_97_docs_diff": {
+        "head": "62281e4",
+        "base": "732fcd89",
+        "changed_paths": [
+          "docs/GOAL_LONG_TERM.md",
+          "docs/dot-milestones.md",
+          "docs/dot-worker-instructions.md"
+        ],
+        "before_fix": { "exit_code": 1, "message": "Planning-only scope not proven: build normally." },
+        "after_fix": { "exit_code": 0, "message": "Planning files only: skip application build." }
+      },
+      "src_diff_current_tree": { "exit_code": 1, "message": "Planning-only scope not proven: build normally." },
+      "classify_mode": { "exit_code": 0 }
+    },
+    "e2e": {
+      "status": "not_run",
+      "reason": "Environmental: playwright browser binaries for the pinned version (chromium_headless_shell-1169) are absent on this host; first launch failed with 'Executable doesn't exist'. CI check.sh installs browsers itself (`playwright install --with-deps`) before running e2e, so this is not a repo-side defect. 117 specs queued; none ran."
+    }
+  },
+  "external_boundaries": [
+    "Vercel account access (CLI token) is absent on this host; Vercel-side deployment logs and post-build stages could not be inspected.",
+    "Five duplicate Vercel projects (yka-ikiiki-record, -hmbh, -nxz8, -r26q, -wv1z) and the missing DATABASE_URL in the Vercel project environment are Human Operator decisions (MS-002), outside repo authority."
+  ]
+}

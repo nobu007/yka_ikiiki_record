@@ -5,7 +5,6 @@
  * must satisfy, including query options, result types, and error handling.
  */
 
-import { describe, it, expect } from "@jest/globals";
 import type {
   TrendAnalysisQuery,
   TrendAnalysisQueryResult,

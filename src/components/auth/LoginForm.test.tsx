@@ -506,7 +506,7 @@ describe("LoginForm", () => {
         json: async () => {
           throw new Error("Invalid JSON");
         },
-      } as Response);
+      } as unknown as Response);
 
       const onError = jest.fn();
       render(<LoginForm onSuccess={jest.fn()} onError={onError} />);

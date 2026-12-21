@@ -28,6 +28,10 @@ export type Record = z.infer<typeof RecordSchema>;
 
 export const UserRole = z.enum(["TEACHER", "ADMIN"]);
 
+// The zod schema above is the runtime VALUE; this inferred alias is the TYPE
+// used across domain/application services (Permission.requiredRole, etc.).
+export type UserRole = z.infer<typeof UserRole>;
+
 export const UserSchema = z.object({
   id: z.number().int().positive().optional(),
   email: z.string().email().min(1).max(255),

@@ -10,7 +10,6 @@ import { createNotificationService } from "@/infrastructure/factories/repository
 import { NotificationService } from "@/application/services/NotificationService";
 import { InMemoryNotificationProviderRepository } from "@/infrastructure/storage/InMemoryNotificationProviderRepository";
 import { AnomalyDetectionService } from "@/domain/services/AnomalyDetectionService";
-import { InMemoryAnomalyRepository } from "@/infrastructure/storage/InMemoryAnomalyRepository";
 import {
   NotificationChannel,
   NotificationPriority,
@@ -26,8 +25,7 @@ describe("GET /api/notifications/settings", () => {
     globalCircuitBreaker.reset();
 
     const providerRepository = new InMemoryNotificationProviderRepository();
-    const anomalyRepository = new InMemoryAnomalyRepository();
-    const anomalyDetectionService = new AnomalyDetectionService(anomalyRepository);
+    const anomalyDetectionService = new AnomalyDetectionService();
 
     notificationService = new NotificationService(
       providerRepository,
@@ -86,8 +84,7 @@ describe("POST /api/notifications/settings", () => {
     globalCircuitBreaker.reset();
 
     const providerRepository = new InMemoryNotificationProviderRepository();
-    const anomalyRepository = new InMemoryAnomalyRepository();
-    const anomalyDetectionService = new AnomalyDetectionService(anomalyRepository);
+    const anomalyDetectionService = new AnomalyDetectionService();
 
     notificationService = new NotificationService(
       providerRepository,

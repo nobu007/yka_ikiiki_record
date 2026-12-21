@@ -10,7 +10,6 @@ import { createNotificationService } from "@/infrastructure/factories/repository
 import { NotificationService } from "@/application/services/NotificationService";
 import { InMemoryNotificationProviderRepository } from "@/infrastructure/storage/InMemoryNotificationProviderRepository";
 import { AnomalyDetectionService } from "@/domain/services/AnomalyDetectionService";
-import { InMemoryAnomalyRepository } from "@/infrastructure/storage/InMemoryAnomalyRepository";
 import {
   NotificationChannel,
   NotificationPriority,
@@ -40,14 +39,14 @@ describe("GET /api/notifications/history", () => {
       config: {
         host: "smtp.example.com",
         port: 587,
+        secure: false,
         auth: { user: "test@example.com", pass: "password" },
       },
       createdAt: new Date(),
       updatedAt: new Date(),
     });
 
-    const anomalyRepository = new InMemoryAnomalyRepository();
-    const anomalyDetectionService = new AnomalyDetectionService(anomalyRepository);
+    const anomalyDetectionService = new AnomalyDetectionService();
 
     notificationService = new NotificationService(
       providerRepository,
@@ -57,14 +56,14 @@ describe("GET /api/notifications/history", () => {
     mockCreateNotificationService.mockReturnValue(notificationService);
 
     // Send some test notifications to populate history
-    const testAnomaly: Anomaly = {
+    const testAnomaly = {
       id: "anomaly-1",
       type: "performance_degradation",
       severity: "high",
       description: "Test anomaly",
       detectedAt: new Date(),
       recommendations: ["Fix it"],
-    };
+    } as unknown as Anomaly;
 
     await notificationService.sendAnomalyAlert(testAnomaly, ["test@example.com"]);
     await notificationService.sendAnomalyAlert(testAnomaly, ["admin@example.com"]);

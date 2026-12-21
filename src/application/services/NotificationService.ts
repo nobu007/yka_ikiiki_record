@@ -1,7 +1,6 @@
-import { z } from "zod";
 import type { NotificationProviderRepository } from "@/domain/repositories/NotificationProviderRepository";
 import type { AnomalyDetectionService } from "@/domain/services/AnomalyDetectionService";
-import type { Anomaly, AnomalyContext } from "@/domain/entities/Anomaly";
+import type { Anomaly } from "@/domain/entities/Anomaly";
 import {
   NotificationProviderType,
   NotificationProviderStatus,
@@ -105,14 +104,12 @@ const rateLimitTracker: Map<string, { count: number; resetAt: number }> =
 export class NotificationService {
   private config: NotificationConfig;
   private providerRepository: NotificationProviderRepository;
-  private anomalyDetectionService: AnomalyDetectionService;
 
   constructor(
     providerRepository: NotificationProviderRepository,
-    anomalyDetectionService: AnomalyDetectionService,
+    _anomalyDetectionService: AnomalyDetectionService,
   ) {
     this.providerRepository = providerRepository;
-    this.anomalyDetectionService = anomalyDetectionService;
     this.config = DEFAULT_NOTIFICATION_CONFIG;
   }
 
@@ -312,16 +309,21 @@ export class NotificationService {
       providers = await this.providerRepository.findAll();
     }
 
-    return providers.map((p) => ({
-      id: p.id,
-      name: p.name,
-      type: p.type,
-      status: p.status,
-      channels: p.channels,
-      enabledChannels: p.enabledChannels,
-      lastUsedAt: p.lastUsedAt,
-      healthy: p.status === NotificationProviderStatus.ACTIVE,
-    }));
+    return providers.map((p) => {
+      const info: ProviderStatusInfo = {
+        id: p.id,
+        name: p.name,
+        type: p.type,
+        status: p.status,
+        channels: p.channels,
+        enabledChannels: p.enabledChannels,
+        healthy: p.status === NotificationProviderStatus.ACTIVE,
+      };
+      if (p.lastUsedAt !== undefined) {
+        info.lastUsedAt = p.lastUsedAt;
+      }
+      return info;
+    });
   }
 
   async validateProviderConfiguration(
@@ -564,7 +566,7 @@ export class NotificationService {
       return null;
     }
 
-    return activeProviders[0];
+    return activeProviders[0] ?? null;
   }
 
   private async sendViaProvider(
@@ -589,11 +591,13 @@ export class NotificationService {
       subject,
       body,
       recipients,
-      metadata,
       sentAt: new Date(),
       status: NotificationDeliveryStatus.SENT,
       attempts: 1,
     };
+    if (metadata !== undefined) {
+      notification.metadata = metadata;
+    }
 
     notificationStorage.set(notificationId, notification);
 

@@ -37,8 +37,26 @@ export class InMemoryRecordRepository implements IRecordRepository {
     return [...this.records];
   }
 
+  async findByDateRange(startDate: Date, endDate: Date): Promise<Record[]> {
+    return this.records.filter(
+      (r) => r.date >= startDate && r.date <= endDate,
+    );
+  }
+
+  async findByStudent(student: string): Promise<Record[]> {
+    return this.records.filter((r) => r.student === student);
+  }
+
   async findById(id: number): Promise<Record | null> {
     return this.records.find((r) => r.id === id) ?? null;
+  }
+
+  async saveMany(records: Record[]): Promise<Record[]> {
+    const saved: Record[] = [];
+    for (const record of records) {
+      saved.push(await this.save(record));
+    }
+    return saved;
   }
 
   async delete(id: number): Promise<void> {
@@ -46,6 +64,14 @@ export class InMemoryRecordRepository implements IRecordRepository {
     if (index !== -1) {
       this.records.splice(index, 1);
     }
+  }
+
+  async deleteAll(): Promise<void> {
+    this.records = [];
+  }
+
+  async disconnect(): Promise<void> {
+    this._clear();
   }
 
   async count(): Promise<number> {

@@ -10,6 +10,7 @@ describe("StatsRepository Interface Contract", () => {
         getStats: jest.fn().mockResolvedValue({} as Stats),
         saveStats: jest.fn().mockResolvedValue(undefined),
         generateSeedData: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([] as Stats[]),
       };
 
       // Assert
@@ -32,6 +33,7 @@ describe("StatsRepository Interface Contract", () => {
         getStats: jest.fn().mockResolvedValue(mockStats),
         saveStats: jest.fn().mockResolvedValue(undefined),
         generateSeedData: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([] as Stats[]),
       };
 
       // Assert - TypeScript should enforce these signatures
@@ -48,6 +50,7 @@ describe("StatsRepository Interface Contract", () => {
         getStats: jest.fn().mockResolvedValue(emptyStats),
         saveStats: jest.fn().mockResolvedValue(undefined),
         generateSeedData: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([] as Stats[]),
       };
 
       // Assert

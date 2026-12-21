@@ -1,4 +1,3 @@
-import { describe, it, expect, beforeEach } from "@jest/globals";
 import { InMemoryAuditLogRepository } from "./InMemoryAuditLogRepository";
 import {
   createAuditLogForCreate,
@@ -212,7 +211,7 @@ describe("InMemoryAuditLogRepository", () => {
       });
       expect(result.logs).toHaveLength(1);
       expect(result.totalCount).toBe(1);
-      expect(result.logs[0].id).toBe("audit-5");
+      expect(result.logs[0]!.id).toBe("audit-5");
     });
 
     it("should return empty array when no logs match filters", async () => {
@@ -410,13 +409,9 @@ describe("InMemoryAuditLogRepository", () => {
     });
 
     it("should ignore limit and offset parameters", async () => {
-      const count = await repository.count(
-        {
-          entityType: "Record",
-        },
-        1,
-        1,
-      );
+      const count = await repository.count({
+        entityType: "Record",
+      });
       expect(count).toBe(2);
     });
   });

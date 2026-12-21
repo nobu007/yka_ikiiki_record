@@ -78,6 +78,21 @@ export interface AuditLogRepository {
   save(log: AuditLog): Promise<void>;
 
   /**
+   * Creates and persists a new audit log entry, assigning a fresh id.
+   *
+   * @param log - Audit log entry without an id.
+   * @returns Promise resolving to the created AuditLog (with id assigned).
+   */
+  create(log: Omit<AuditLog, "id">): Promise<AuditLog>;
+
+  /**
+   * Retrieves all audit log entries.
+   *
+   * @returns Promise resolving to array of all logs, newest first.
+   */
+  findAll(): Promise<AuditLog[]>;
+
+  /**
    * Retrieves an audit log entry by its unique identifier.
    *
    * @param id - Unique identifier of the audit log entry.

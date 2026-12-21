@@ -53,4 +53,17 @@ describe('vercel-ignore fallback base', () => {
     change(dir, 'AGENTS.md', 'b');
     assert.strictEqual(run(dir), 1);
   });
+
+  // PR #97 regression: docs/ planning documents outside the old narrow
+  // planningPaths list (GOAL_LONG_TERM.md, dot-*.md) previously forced an
+  // application build in vercel-ignore mode even though classify mode
+  // classified the same diff as documentation-and-ci-policy.
+  test('skips build for documentation-only changes like PR #97', () => {
+    const dir = fixture({ withOrigin: true });
+    fs.mkdirSync(path.join(dir, 'docs'));
+    change(dir, path.join('docs', 'GOAL_LONG_TERM.md'), 'long-term goal');
+    change(dir, path.join('docs', 'dot-milestones.md'), 'milestone');
+    change(dir, path.join('docs', 'dot-worker-instructions.md'), 'worker');
+    assert.strictEqual(run(dir), 0);
+  });
 });

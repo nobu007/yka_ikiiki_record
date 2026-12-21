@@ -1,4 +1,3 @@
-import { describe, it, expect, beforeEach } from "@jest/globals";
 import { AuthorizationService, AuthorizationError, PERMISSIONS } from "@/application/services/AuthorizationService";
 import type { UserRepository } from "@/domain/repositories/UserRepository";
 import type { User } from "@/schemas/api";
@@ -68,8 +67,9 @@ class MockUserRepository implements UserRepository {
 describe("AuthorizationService", () => {
   let authService: AuthorizationService;
   let mockRepo: MockUserRepository;
-  let teacherUser: User;
-  let adminUser: User;
+  // Test fixtures always carry a concrete id (User.id is optional in the schema).
+  let teacherUser: User & { id: number };
+  let adminUser: User & { id: number };
 
   beforeEach(() => {
     mockRepo = new MockUserRepository();

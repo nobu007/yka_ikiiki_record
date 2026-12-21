@@ -1,4 +1,5 @@
 import { StatsRepository } from "./StatsRepository";
+import { Stats } from "../entities/Stats";
 import { createValidStats } from "@/test-utils/fixtures";
 
 describe("StatsRepository Type Safety", () => {
@@ -8,6 +9,7 @@ describe("StatsRepository Type Safety", () => {
       getStats: jest.fn(),
       saveStats: jest.fn(),
       generateSeedData: jest.fn(),
+      findAll: jest.fn().mockResolvedValue([] as Stats[]),
     };
 
     const validStats = createValidStats({
@@ -26,6 +28,7 @@ describe("StatsRepository Type Safety", () => {
       getStats: jest.fn(),
       saveStats: jest.fn(),
       generateSeedData: jest.fn(),
+      findAll: jest.fn().mockResolvedValue([] as Stats[]),
     };
 
     const validStats = createValidStats();

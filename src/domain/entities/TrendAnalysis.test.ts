@@ -5,7 +5,6 @@
  * for trend analysis data structures used in long-term emotion tracking.
  */
 
-import { describe, it, expect } from "@jest/globals";
 import {
   type TrendDataPoint,
   type StudentTrendAnalysis,
@@ -495,6 +494,7 @@ describe("TrendAnalysis", () => {
           startEmotion: 3.0,
           endEmotion: 4.0,
           volatility: 0.5,
+          totalRecords: 3,
         },
       };
 
@@ -513,6 +513,9 @@ describe("TrendAnalysis", () => {
           startEmotion: 3.0,
           endEmotion: 4.0,
           volatility: 0.5,
+          totalStudents: 30,
+          topPerformers: [],
+          needsSupport: [],
         },
       };
 

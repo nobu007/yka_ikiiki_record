@@ -34,3 +34,23 @@ Each entry includes: date, change summary, validation evidence, and restoration 
 **Restoration commands**: `git show 3ea59ef4c24183332ca09dd98a2ee05cfefc7a43:skills/repository-standard-maintenance/commit_guard.py` (pinned shared runner); `git show 3ea59ef4c24183332ca09dd98a2ee05cfefc7a43:skills/repository-standard-maintenance/commit_guard.baseline.json` (baseline rules).
 
 **Remaining boundary**: TAS owns the rollout and host hook installation. This repository now contains the runner that the installed hook expects; no shared hook or TAS code was changed.
+
+## 2026-12-21 — fix: repair the production `next build` broken since 2026-03-30 and align vercel-ignore routing policy
+
+**Trigger**: PR #97 CI failure (checks "Vercel – yka-ikiiki-record", "Vercel – yka-ikiiki-record-hmbh") at head 62281e4.
+
+**Cause and changes**:
+- `src/schemas/api.ts` exported `UserRole` only as a zod VALUE while domain/application code referenced `UserRole` as a TYPE (TS2749/TS6133). Fixed by adding `export type UserRole = z.infer<typeof UserRole>`. Test code calling `UserRole.TEACHER` was repaired to the literal `"TEACHER"` (ZodEnum has no property accessors).
+- `pnpm exec tsc --noEmit` at merge-base 732fcd89 reported 392 errors; `next build` (Turbopack) type-checks the full tsconfig include (including `*.test.*`), so every error had to reach zero. All 392 repaired across domain/application/infrastructure/test layers with runtime behavior preserved (jest stayed green throughout; ts-jest does not type-check, so types were fixed to match existing runtime contracts, not the reverse).
+- `scripts/ci/routing.cjs` vercel-ignore mode used a narrower policy allowlist than classify mode, so docs-only PRs forced Vercel app builds. Both modes now share one allowlist; regression test added in `scripts/ci/routing.test.cjs`.
+- 10 pre-existing eslint errors (would fail the app-lane lint gate) repaired: unused destructured keys in `NotificationProvider.test.ts`, `no-var` in the two ambient `declare global` blocks.
+
+**Validation**: tsc 0 errors (baseline 392); `DATABASE_PROVIDER=mirage pnpm run build` exit 0; `env -u DATABASE_URL DATABASE_PROVIDER=prisma pnpm exec next build` exit 0 (env validation only runs inside dynamic API handlers, never at build scope); jest 2490/2490; `pnpm exec eslint .` exit 0; `node --test scripts/ci/routing.test.cjs` 4/4. Full evidence: `docs/ci/pr-97-repair-evidence.json`.
+
+**Verified knowledge**:
+1. `next build` type-checks everything in tsconfig include — test-file type errors block production deployments even when jest (ts-jest without type-check) is green.
+2. zod `z.enum(...)` exports a VALUE; a TYPE alias must be exported separately via `z.infer<typeof Schema>`. Property access like `UserRole.TEACHER` does not exist on ZodEnum — use the literal.
+3. Under `exactOptionalPropertyTypes` + `noUncheckedIndexedAccess`, expect-matchers need `?.`/`!`/`??` adjustments; intentionally-invalid payloads passed to generic validators need `as unknown as z.infer<typeof schema>`.
+4. apexcharts `PointAnnotations.label` is an object (`{ text }`), not a string.
+
+**Remaining boundary**: Vercel account state (5 duplicate projects, missing DATABASE_URL project env) is a Human Operator decision (MS-002); e2e not run on this host (playwright browser binaries absent — CI installs them itself).

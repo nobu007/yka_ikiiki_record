@@ -57,9 +57,10 @@ try {
         /^scripts\/$/m, 'scripts/*\n!scripts/ci/\nscripts/ci/*\n!scripts/ci/routing.cjs',
       );
     }
-    if (mode === 'vercel-ignore') {
-      return path === 'scripts/ci/routing.cjs' || (path === 'vercel.json' && vercelConfigOnly(base));
-    }
+    // Both modes share one policy allowlist: planning documents, any docs/
+    // or *.md change, and CI policy scripts are not application changes.
+    // vercel-ignore previously used a narrower list than classify, which
+    // forced application builds for documentation-only PRs (PR #97).
     if (path.startsWith('docs/') || path.endsWith('.md')) return true;
     if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh'].includes(path)) return true;
     return path === 'vercel.json' && vercelConfigOnly(base);

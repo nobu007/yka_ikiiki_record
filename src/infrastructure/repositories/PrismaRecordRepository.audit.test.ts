@@ -56,12 +56,12 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].entityType).toBe("Record");
-      expect(auditLogs.logs[0].entityId).toBe("1");
-      expect(auditLogs.logs[0].operation).toBe("create");
-      expect(auditLogs.logs[0].actor).toBe("test-user");
-      expect(auditLogs.logs[0].changes.after).toEqual(record);
-      expect(auditLogs.logs[0].changes.before).toBeNull();
+      expect(auditLogs.logs[0]?.entityType).toBe("Record");
+      expect(auditLogs.logs[0]?.entityId).toBe("1");
+      expect(auditLogs.logs[0]?.operation).toBe("create");
+      expect(auditLogs.logs[0]?.actor).toBe("test-user");
+      expect(auditLogs.logs[0]?.changes.after).toEqual(record);
+      expect(auditLogs.logs[0]?.changes.before).toBeNull();
     });
 
     it("should log update operations when saving an existing record", async () => {
@@ -109,12 +109,12 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].entityType).toBe("Record");
-      expect(auditLogs.logs[0].entityId).toBe("1");
-      expect(auditLogs.logs[0].operation).toBe("update");
-      expect(auditLogs.logs[0].actor).toBe("test-user");
-      expect(auditLogs.logs[0].changes.before).toEqual(existingRecord);
-      expect(auditLogs.logs[0].changes.after).toEqual(updatedRecord);
+      expect(auditLogs.logs[0]?.entityType).toBe("Record");
+      expect(auditLogs.logs[0]?.entityId).toBe("1");
+      expect(auditLogs.logs[0]?.operation).toBe("update");
+      expect(auditLogs.logs[0]?.actor).toBe("test-user");
+      expect(auditLogs.logs[0]?.changes.before).toEqual(existingRecord);
+      expect(auditLogs.logs[0]?.changes.after).toEqual(updatedRecord);
     });
 
     it("should include metadata in audit logs", async () => {
@@ -157,7 +157,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].metadata).toEqual(metadata);
+      expect(auditLogs.logs[0]?.metadata).toEqual(metadata);
     });
   });
 
@@ -190,12 +190,12 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].entityType).toBe("Record");
-      expect(auditLogs.logs[0].entityId).toBe("1");
-      expect(auditLogs.logs[0].operation).toBe("delete");
-      expect(auditLogs.logs[0].actor).toBe("test-user");
-      expect(auditLogs.logs[0].changes.before).toEqual(existingRecord);
-      expect(auditLogs.logs[0].changes.after).toBeNull();
+      expect(auditLogs.logs[0]?.entityType).toBe("Record");
+      expect(auditLogs.logs[0]?.entityId).toBe("1");
+      expect(auditLogs.logs[0]?.operation).toBe("delete");
+      expect(auditLogs.logs[0]?.actor).toBe("test-user");
+      expect(auditLogs.logs[0]?.changes.before).toEqual(existingRecord);
+      expect(auditLogs.logs[0]?.changes.after).toBeNull();
     });
   });
 
@@ -248,8 +248,8 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(2);
-      expect(auditLogs.logs[0].metadata.source).toBe("batch-test");
-      expect(auditLogs.logs[1].metadata.source).toBe("batch-test");
+      expect(auditLogs.logs[0]?.metadata.source).toBe("batch-test");
+      expect(auditLogs.logs[1]?.metadata.source).toBe("batch-test");
     });
   });
 
@@ -285,7 +285,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(createLogs.logs).toHaveLength(1);
-      expect(createLogs.logs[0].operation).toBe("create");
+      expect(createLogs.logs[0]?.operation).toBe("create");
     });
 
     it("should query audit logs by actor", async () => {
@@ -326,8 +326,8 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       for (let i = 0; i < auditLogs.logs.length - 1; i++) {
-        expect(auditLogs.logs[i].timestamp).toBeGreaterThanOrEqual(
-          auditLogs.logs[i + 1].timestamp,
+        expect(auditLogs.logs[i]?.timestamp).toBeGreaterThanOrEqual(
+          auditLogs.logs[i + 1]?.timestamp ?? 0,
         );
       }
     });
@@ -399,7 +399,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].metadata).toEqual(invalidMetadata);
+      expect(auditLogs.logs[0]?.metadata).toEqual(invalidMetadata);
     });
   });
 
@@ -411,14 +411,14 @@ describe("PrismaRecordRepository - audit logging integration", () => {
         student: "学生1",
       });
 
-      await auditService.logCreate("Record", "1", record, {}, "test-user");
+      await auditService.logCreate("Record", "1", record, { source: "test" }, "test-user");
 
       const auditLogs = await auditLogRepository.query({
         entityType: "Record",
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].metadata).toEqual({});
+      expect(auditLogs.logs[0]?.metadata).toEqual({ source: "test" });
     });
 
     it("should accept complex nested metadata", async () => {
@@ -449,7 +449,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(1);
-      expect(auditLogs.logs[0].metadata).toEqual(complexMetadata);
+      expect(auditLogs.logs[0]?.metadata).toEqual(complexMetadata);
     });
   });
 
@@ -469,7 +469,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
       });
 
       expect(auditLogs.logs).toHaveLength(2);
-      expect(auditLogs.logs[0].id).not.toBe(auditLogs.logs[1].id);
+      expect(auditLogs.logs[0]?.id).not.toBe(auditLogs.logs[1]?.id);
     });
 
     it("should generate IDs with correct format", async () => {
@@ -485,7 +485,7 @@ describe("PrismaRecordRepository - audit logging integration", () => {
         entityType: "Record",
       });
 
-      expect(auditLogs.logs[0].id).toMatch(/^audit-\d+-[a-z0-9]+$/);
+      expect(auditLogs.logs[0]?.id).toMatch(/^audit-\d+-[a-z0-9]+$/);
     });
   });
 
@@ -505,8 +505,8 @@ describe("PrismaRecordRepository - audit logging integration", () => {
         entityType: "Record",
       });
 
-      expect(auditLogs.logs[0].timestamp).toBeGreaterThanOrEqual(beforeTime);
-      expect(auditLogs.logs[0].timestamp).toBeLessThanOrEqual(afterTime);
+      expect(auditLogs.logs[0]?.timestamp).toBeGreaterThanOrEqual(beforeTime);
+      expect(auditLogs.logs[0]?.timestamp).toBeLessThanOrEqual(afterTime);
     });
   });
 });

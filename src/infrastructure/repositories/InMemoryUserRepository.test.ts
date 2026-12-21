@@ -1,4 +1,3 @@
-import { describe, it, expect, beforeEach } from "@jest/globals";
 import { InMemoryUserRepository } from "@/infrastructure/repositories/InMemoryUserRepository";
 import { ValidationError } from "@/lib/error-handler";
 import type { User } from "@/schemas/api";
@@ -209,7 +208,7 @@ describe("InMemoryUserRepository", () => {
       expect(result.name).toBe("田中先生（更新）");
       expect(result.createdAt).toEqual(saved.createdAt);
       expect(result.updatedAt).not.toEqual(saved.updatedAt);
-      expect(result.updatedAt.getTime()).toBeGreaterThan(saved.updatedAt.getTime());
+      expect(result.updatedAt!.getTime()).toBeGreaterThan(saved.updatedAt!.getTime());
     });
 
     it("should reject invalid email", async () => {

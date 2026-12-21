@@ -1,4 +1,3 @@
-import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import type { TrendAnalysisRepository } from "@/domain/repositories/TrendAnalysisRepository";
 import { TrendAnalysisService } from "./TrendAnalysisService";
 import type {
@@ -42,7 +41,7 @@ describe("TrendAnalysisService", () => {
 
       expect(result.student).toBe(studentName);
       expect(result.dataPoints).toHaveLength(3);
-      expect(result.dataPoints[0].emotion).toBe(3.5);
+      expect(result.dataPoints[0]?.emotion).toBe(3.5);
       expect(result.metrics.averageEmotion).toBeCloseTo(3.73, 1);
       expect(result.metrics.totalRecords).toBe(3);
     });
@@ -59,10 +58,10 @@ describe("TrendAnalysisService", () => {
       const result = await trendService.analyzeStudentTrend(studentName, records);
 
       expect(result.dataPoints).toHaveLength(2);
-      expect(result.dataPoints[0].recordCount).toBe(3);
-      expect(result.dataPoints[0].emotion).toBeCloseTo(3.5, 1);
-      expect(result.dataPoints[1].recordCount).toBe(1);
-      expect(result.dataPoints[1].emotion).toBe(3.8);
+      expect(result.dataPoints[0]?.recordCount).toBe(3);
+      expect(result.dataPoints[0]?.emotion).toBeCloseTo(3.5, 1);
+      expect(result.dataPoints[1]?.recordCount).toBe(1);
+      expect(result.dataPoints[1]?.emotion).toBe(3.8);
     });
 
     it("should handle empty records array", async () => {
@@ -81,9 +80,9 @@ describe("TrendAnalysisService", () => {
 
       const result = await trendService.analyzeStudentTrend(studentName, records);
 
-      expect(result.dataPoints[0].date).toEqual(new Date("2026-03-01"));
-      expect(result.dataPoints[1].date).toEqual(new Date("2026-03-02"));
-      expect(result.dataPoints[2].date).toEqual(new Date("2026-03-03"));
+      expect(result.dataPoints[0]?.date).toEqual(new Date("2026-03-01"));
+      expect(result.dataPoints[1]?.date).toEqual(new Date("2026-03-02"));
+      expect(result.dataPoints[2]?.date).toEqual(new Date("2026-03-03"));
     });
 
     it("should calculate correct trend direction", async () => {
@@ -267,8 +266,8 @@ describe("TrendAnalysisService", () => {
       const anomalies = trendService.detectAnomalies(values, 2);
 
       expect(anomalies).toHaveLength(1);
-      expect(anomalies[0].value).toBe(5.0);
-      expect(anomalies[0].index).toBe(4);
+      expect(anomalies[0]?.value).toBe(5.0);
+      expect(anomalies[0]?.index).toBe(4);
     });
 
     it("should return empty array when no anomalies detected", () => {

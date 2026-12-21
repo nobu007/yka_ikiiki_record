@@ -3,7 +3,6 @@ import {
   NotificationProviderType,
   NotificationProviderStatus,
   NotificationChannel,
-  NotificationDeliveryStatus,
 } from "@/domain/entities/NotificationProvider";
 
 /**
@@ -161,12 +160,21 @@ export class EmailNotificationProvider {
         }
       }
 
-      await this.sendEmail({
+      const emailParams: {
+        to: string[];
+        subject: string;
+        body: string;
+        metadata?: Record<string, unknown>;
+      } = {
         to: recipients,
         subject: notification.subject,
         body: notification.body,
-        metadata: notification.metadata,
-      });
+      };
+      if (notification.metadata !== undefined) {
+        emailParams.metadata = notification.metadata;
+      }
+
+      await this.sendEmail(emailParams);
 
       return {
         success: true,
@@ -283,15 +291,18 @@ export class EmailNotificationProvider {
    * @returns Provider metadata
    */
   getMetadata(): ProviderMetadata {
-    return {
+    const metadata: ProviderMetadata = {
       id: this.provider.id,
       name: this.provider.name,
       type: this.provider.type,
       status: this.provider.status,
       channels: this.provider.channels,
       enabledChannels: this.provider.enabledChannels,
-      lastUsedAt: this.provider.lastUsedAt,
     };
+    if (this.provider.lastUsedAt !== undefined) {
+      metadata.lastUsedAt = this.provider.lastUsedAt;
+    }
+    return metadata;
   }
 
   /**
@@ -328,7 +339,10 @@ export class EmailNotificationProvider {
         healthy: false,
         latencyMs: Date.now() - startTime,
         error: error instanceof Error ? error.message : "Unknown error",
-        details: error,
+        details:
+          typeof error === "object" && error !== null
+            ? (error as Record<string, unknown>)
+            : { message: String(error) },
       };
     }
   }
@@ -403,7 +417,7 @@ export class EmailNotificationProvider {
    *
    * @param params - SMTP parameters
    */
-  private async simulateSmtpSend(params: {
+  private async simulateSmtpSend(_params: {
     from: string;
     to: string[];
     replyTo: string;

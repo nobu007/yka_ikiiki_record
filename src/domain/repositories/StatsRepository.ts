@@ -31,6 +31,17 @@ export interface StatsRepository {
   getStats(): Promise<Stats>;
 
   /**
+   * Retrieves all persisted stats snapshots.
+   *
+   * Stats is an aggregate singleton per repository, so implementations
+   * return a one-element array with the current snapshot. BackupService
+   * uses this to include stats data in a backup.
+   *
+   * @returns Promise resolving to array of Stats snapshots.
+   */
+  findAll(): Promise<Stats[]>;
+
+  /**
    * Persists statistics to the repository.
    *
    * @param stats - Stats object to store.

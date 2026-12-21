@@ -59,10 +59,10 @@ describe("InMemoryAnomalyRepository", () => {
       expect(found).toEqual(saved);
     });
 
-    it("should return null if not found", async () => {
+    it("should return undefined if not found", async () => {
       const found = await repository.findById("non-existent-id");
 
-      expect(found).toBeNull();
+      expect(found).toBeUndefined();
     });
   });
 
@@ -100,14 +100,18 @@ describe("InMemoryAnomalyRepository", () => {
       await repository.save(anomaly1);
       await repository.save(anomaly2);
 
-      const found = await repository.findByType(AnomalyType.EMOTION_SPIKE);
+      const found = await repository.findByType(
+        AnomalyType.EMOTION_SPIKE as string,
+      );
 
       expect(found).toHaveLength(1);
-      expect(found[0].type).toBe(AnomalyType.EMOTION_SPIKE);
+      expect(found[0]!.type).toBe(AnomalyType.EMOTION_SPIKE);
     });
 
     it("should return empty array if no match", async () => {
-      const found = await repository.findByType(AnomalyType.EMOTION_SPIKE);
+      const found = await repository.findByType(
+        AnomalyType.EMOTION_SPIKE as string,
+      );
 
       expect(found).toEqual([]);
     });
@@ -127,14 +131,18 @@ describe("InMemoryAnomalyRepository", () => {
       await repository.save(anomaly1);
       await repository.save(anomaly2);
 
-      const found = await repository.findBySeverity(AnomalySeverity.HIGH);
+      const found = await repository.findBySeverity(
+        AnomalySeverity.HIGH as string,
+      );
 
       expect(found).toHaveLength(1);
-      expect(found[0].severity).toBe(AnomalySeverity.HIGH);
+      expect(found[0]!.severity).toBe(AnomalySeverity.HIGH);
     });
 
     it("should return empty array if no match", async () => {
-      const found = await repository.findBySeverity(AnomalySeverity.CRITICAL);
+      const found = await repository.findBySeverity(
+        AnomalySeverity.CRITICAL as string,
+      );
 
       expect(found).toEqual([]);
     });
@@ -158,7 +166,7 @@ describe("InMemoryAnomalyRepository", () => {
       const found = await repository.findRecent(7);
 
       expect(found).toHaveLength(1);
-      expect(found[0].id).toBe(savedRecent.id);
+      expect(found[0]!.id).toBe(savedRecent.id);
     });
 
     it("should return empty array for days=0", async () => {
@@ -184,7 +192,7 @@ describe("InMemoryAnomalyRepository", () => {
 
       expect(deleted).toBe(true);
       const found = await repository.findById(saved.id!);
-      expect(found).toBeNull();
+      expect(found).toBeUndefined();
     });
 
     it("should return false for non-existent id", async () => {
@@ -221,9 +229,15 @@ describe("InMemoryAnomalyRepository", () => {
   });
 });
 
-function createMockAnomaly(overrides?: Partial<Anomaly>): Anomaly {
+type MockAnomalyOverrides = {
+  [K in keyof Anomaly]?: Anomaly[K] | undefined;
+};
+
+function createMockAnomaly(overrides?: MockAnomalyOverrides): Anomaly {
   return {
-    id: overrides?.id,
+    // `id` stays undefined at runtime when not provided so that save()
+    // auto-generates a sequential ID.
+    id: overrides?.id as Anomaly["id"],
     type: overrides?.type ?? AnomalyType.EMOTION_SPIKE,
     severity: overrides?.severity ?? AnomalySeverity.MEDIUM,
     description: overrides?.description ?? "Test anomaly",
@@ -235,7 +249,9 @@ function createMockAnomaly(overrides?: Partial<Anomaly>): Anomaly {
       actualValue: overrides?.context?.actualValue ?? 4.5,
       expectedValue: overrides?.context?.expectedValue ?? 3.0,
       deviation: overrides?.context?.deviation ?? 1.5,
-      metadata: overrides?.context?.metadata,
+      ...(overrides?.context?.metadata !== undefined && {
+        metadata: overrides.context.metadata,
+      }),
     },
     recommendations: overrides?.recommendations ?? ["Recommendation 1"],
     acknowledged: overrides?.acknowledged ?? false,

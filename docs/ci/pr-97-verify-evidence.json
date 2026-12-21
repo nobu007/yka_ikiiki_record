@@ -1,0 +1,99 @@
+{
+  "schema": "pr-97-verify-evidence/v1",
+  "stage": "verify-fix",
+  "verified_commit": "13904162fc221e2d2ae9fe17162ee2318b5559d3",
+  "verified_against_failure": {
+    "pr": 97,
+    "head_sha": "62281e4aaee40d02a0c1b81d0d9a0f3798b2f5fe4a",
+    "base_sha": "732fcd89ea6a7ae32fe10874c4f17000a60e6665",
+    "checks_failed": ["Vercel – yka-ikiiki-record", "Vercel – yka-ikiiki-record-hmbh"]
+  },
+  "method": "Every check below was re-executed independently in this verify run (2026-12-21T00:16-00:37Z, host checkout of 13904162). No number is copied from the fix stage's self-report; where they coincide it is noted as agreement.",
+  "independent_verification": {
+    "routing_regression_suite": {
+      "command": "node --test scripts/ci/routing.test.cjs",
+      "exit_code": 0,
+      "observed": {"tests": 4, "pass": 4, "fail": 0, "skipped": 0},
+      "includes": [
+        "vercel-ignore fallback base::skips build for documentation-only changes like PR #97",
+        "vercel-ignore fallback base::builds when application source changed"
+      ]
+    },
+    "pr97_real_diff_reproduction": {
+      "changed_paths_command": "git diff --name-only --no-renames 732fcd89 62281e4",
+      "changed_paths": [
+        "ORDER.md", "REPO_METADATA.json", "docs/GOAL.md", "docs/GOAL_LONG_TERM.md",
+        "docs/MILESTONES.md", "docs/dot-long-term-direction.md", "docs/dot-milestones.md",
+        "docs/dot-worker-instructions.md"
+      ],
+      "pre_fix_script_at_pr97_head": {
+        "command": "VERCEL_GIT_PREVIOUS_SHA=732fcd89ea6a7ae32fe10874c4f17000a60e6665 node scripts/ci/routing.cjs vercel-ignore  (run inside a detached temp worktree at 62281e4, removed afterwards)",
+        "exit_code": 1,
+        "output": "Planning-only scope not proven: build normally.",
+        "meaning": "Reproduced the original defect signature: the docs-only PR forced a Vercel application build, which failed (production build was broken at that revision), producing the two failed Vercel checks."
+      },
+      "fixed_script_same_diff": {
+        "command": "VERCEL_GIT_PREVIOUS_SHA=732fcd89ea6a7ae32fe10874c4f17000a60e6665 node <routing.cjs from 13904162> vercel-ignore  (same detached temp worktree at 62281e4)",
+        "exit_code": 0,
+        "output": "Planning files only: skip application build.",
+        "meaning": "With the fix, Vercel's ignoreCommand exits 0 for the exact PR #97 diff, so Vercel skips the application build for docs-only PRs."
+      },
+      "classify_at_pr97_head": {
+        "exit_code": 0,
+        "scope": "documentation-and-ci-policy"
+      }
+    },
+    "over_skip_guard": {
+      "command": "node scripts/ci/routing.cjs vercel-ignore  (at HEAD 13904162, src-touching vs merge-base)",
+      "exit_code": 1,
+      "output": "Planning-only scope not proven: build normally.",
+      "meaning": "Application-scope changes still route to a full build; the policy change does not over-skip."
+    },
+    "tsc": {
+      "command": "pnpm exec tsc --noEmit",
+      "exit_code": 0,
+      "error_count": 0,
+      "agrees_with_fix_stage_claim": true,
+      "environment_note": "First run after pnpm install failed with TS2305 PrismaClient errors because .npmrc ignore-scripts=true skips the root postinstall; scripts/ci/check.sh and vercel.json buildCommand both run 'pnpm exec prisma generate' explicitly, and after running it tsc is clean. This is an expected environment property handled by CI, not a repo defect."
+    },
+    "eslint": {
+      "command": "pnpm exec eslint .",
+      "exit_code": 0,
+      "error_count": 0,
+      "agrees_with_fix_stage_claim": true
+    },
+    "build_mirage": {
+      "command": "cp .env.example .env && DATABASE_PROVIDER=mirage pnpm run build",
+      "exit_code": 0,
+      "observed": "Compiled successfully in 3.9s"
+    },
+    "build_prisma_vercel_equivalent": {
+      "command": "env -u DATABASE_URL DATABASE_PROVIDER=prisma pnpm exec next build",
+      "exit_code": 0,
+      "observed": "Compiled successfully in 3.7s"
+    },
+    "jest": {
+      "command": "pnpm exec jest --runInBand",
+      "exit_code": 0,
+      "test_suites": {"passed": 227, "total": 227},
+      "tests": {"passed": 2490, "failed": 0, "total": 2490},
+      "agrees_with_fix_stage_claim": true
+    }
+  },
+  "not_independently_verified": [
+    {
+      "item": "Vercel-side deployment state, logs and the two project checks themselves",
+      "reason": "No Vercel CLI token on this host; the fix's effect on the live checks is verified at the repo boundary only (ignoreCommand exit 0 for the PR #97 diff, and a green prisma-path build for application-scope diffs).",
+      "owner": "Human Operator / MS-002 (five duplicate Vercel projects, missing DATABASE_URL project env)"
+    },
+    {
+      "item": "E2E lane (playwright, 117 specs)",
+      "reason": "Pinned @playwright/test 1.52.0 requires chromium_headless_shell-1169; host cache only has chromium-1228 from another toolchain. CI check.sh installs browsers itself before e2e, so this is environmental, not a repo defect."
+    }
+  ],
+  "verdict": {
+    "bug_fixed": true,
+    "regressions": [],
+    "summary": "Both root causes are independently confirmed fixed at 13904162: (RC1) the vercel-ignore/classify policy split that forced application builds for docs-only PRs is removed — the real PR #97 diff now skips the build while src diffs still build; (RC2) the production build is repaired — tsc 0 errors, eslint 0 errors, mirage and prisma-path builds exit 0, jest 2490/2490. The original failing checks themselves are Vercel-account-side and remain external boundaries."
+  }
+}

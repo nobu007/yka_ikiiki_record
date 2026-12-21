@@ -1084,15 +1084,20 @@ cat README.md(作業目的から必要に応じて全文参照)
 - **ドキュメント整合性**: 100%
 - 共通運用の仕組みへの接続: 共通の配置・形式・profile・skill呼出契約は tas-repository-standard（`registry/standards.yaml`）が所有し、標準の維持と適用は `repository-standard-maintenance` skill に従う。本ファイルはその接続点であり、共通ルールは複製しない。接続は `tools/check_agents_wiring.py` で検証する。
 
-## 8. 定期品質分析サマリ（40系: 2026-12-17時点）
+## 8. 定期品質分析サマリ（40系: 2026-12-21時点）
 
-- **テストスイート**: Jest 227 suites / 2,490 tests 全件通過（`pnpm test -- --runInBand --silent`、exit 0）
-- **カバレッジ**: statements 94.96% / branches 87.27% / functions 94.36% / lines 95.03%。カバレッジ実行は個別閾値未達でexit 1。`AnomalyDetectionService` と `TrendAnalysis` に不足が残る
-- **直近30コミット内訳**: `feat` 0 / `fix` 3 / `test` 0 / `docs` 6 / `refactor` 0 / `chore` 11 / その他10。コード系比率10.0%（前回6.7%）、docs比率20.0%
-- **トレンド**: 混合。テスト数2,490と全体カバレッジ94.96%は2026-12-13記録から変化なし。コード系比率は改善したが低水準で、カバレッジ品質ゲートは未達
-- **分類Aタスク**: 残数・枯渇とも不明（計画台帳がこのcheckoutにない）。24系の停滞判定に必要な全条件は確認できないため、発動根拠なし
-- **次の最適行動**: `docs/GOAL.md` の MS-001 読み取り照合を継続しつつ、既存品質タスク経路で不足カバレッジの限定的な改善候補を扱う。P1の実環境操作・デプロイは既存の停止条件を維持
+- **テストスイート**: Jest 227 suites / 2,490 tests 全件通過（`pnpm test -- --runInBand --silent`、exit 0。`.npmrc` の ignore-scripts で postinstall が skip されるため `prisma generate` を明示実行後に測定 — CIの `scripts/ci/check.sh` と同一手順）。CIポリシーレーン (`node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs`) は 2 suites / 8 tests 通過（exit 0）
+- **カバレッジ（悪化）**: statements 91.44% / branches 80.56%（テーブル表示。閾値判定実測は79.58%） / functions 89.92% / lines 91.62%。coverage実行はexit 1。前回(2026-12-17) 94.96/87.27/94.36/95.03 から4指標すべて低下し、**global branches閾値80%未達が新たに発生**
+- **悪化の原因**: commit 9acfae94 (#98 fix(build)) が78ファイル +1,454行のコード修正を伴い、うち `src/infrastructure/storage` の InMemory系リポジトリ拡張（InMemoryRecordRepository 9.37%、InMemoryTrendAnalysisRepository 22.03%、InMemoryNotificationProviderRepository 33.33%、InMemoryAnomalyRepository 37.23%、ディレクトリ計 30.62%）がテスト追加なしで投入された。`NotificationService.ts` も79.61%
+- **個別閾値未達（継続）**: `AnomalyDetectionService.ts`（95.83/84.84/97.29 vs 100/95/100）、`TrendAnalysis.ts`（97.82/86.66/97.7 vs 100/95/100）
+- **直近30コミット内訳**: `fix` 5 / `docs` 7 / `chore` 10 / `ci` 1 / その他8。コード系比率16.7%（前回10.0%）、docs比率23.3%
+- **トレンド判定**: 悪化（カバレッジ4指標低下・global branches閾値未達）。テスト数2,490は不変だが、#98で追加されたコードが未テストのまま結合されている
+- **分類Aタスク**: 残数・枯渇とも不明（計画台帳がこのcheckoutにない）。24系の停滞判定に必要な全条件は確認できないため、発動根拠なし。ただし品質面は12系（品質監査）相当の劣化あり
+- **次の最適行動**:
+  1. 25系（purpose_driven_executor）で `src/infrastructure/storage` のInMemory系リポジトリ（特に InMemoryRecordRepository / InMemoryTrendAnalysisRepository）へのテスト追加を実施し、global branches 80% 回復を最優先目標とする
+  2. 回復後、`AnomalyDetectionService` / `TrendAnalysis` の個別閾値100/95超えを扱う
+  3. P1の実環境操作・デプロイは既存の停止条件を維持（MS-002はblockedのまま）
 - **証拠**: 固定分析記録 `.audit/quality_analysis.yml`、ai-hub観測 `data/observations/quality_analysis_yka_ikiiki_record.json`
 
 ---
-**本セクションは2026-12-17の40系分析に基づく。カバレッジ基準未達を明示し、過去の実測値を現行合格として扱わない。**
+**本セクションは2026-12-21の40系分析に基づく。カバレッジ悪化とglobal branches閾値未達を明示し、過去の実測値を現行合格として扱わない。**

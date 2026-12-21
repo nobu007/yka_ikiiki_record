@@ -36,6 +36,7 @@ describe("Dashboard Integration - Behavior", () => {
       notification: { show: false, message: "", type: "success" },
       handleGenerate: mockHandleInitialGeneration,
       isLoadingMessage: null,
+      clearNotification: jest.fn(),
     });
   });
 
@@ -92,6 +93,7 @@ describe("Dashboard Integration - Behavior", () => {
         notification: { show: false, message: "", type: "success" },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: null,
+        clearNotification: jest.fn(),
       });
 
       const { unmount } = render(
@@ -114,6 +116,7 @@ describe("Dashboard Integration - Behavior", () => {
         notification: { show: false, message: "", type: "success" },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: LOADING_MESSAGES.GENERATING_DATA,
+        clearNotification: jest.fn(),
       });
 
       render(
@@ -143,6 +146,7 @@ describe("Dashboard Integration - Behavior", () => {
         },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: null,
+        clearNotification: jest.fn(),
       });
 
       render(

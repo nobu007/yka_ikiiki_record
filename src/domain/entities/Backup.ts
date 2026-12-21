@@ -20,6 +20,48 @@
 
 export type BackupStatus = "pending" | "in_progress" | "completed" | "failed";
 
+/**
+ * Full metadata stored on a persisted Backup entity.
+ * `triggeredBy` and `formatVersion` are filled in by the factory functions.
+ */
+export interface BackupMetadata {
+  /** Source of the backup trigger (e.g., "scheduled", "manual", "pre-deployment") */
+  source: string;
+
+  /** Actor who triggered the backup (user ID or "system") */
+  triggeredBy: string;
+
+  /** Backup format version for compatibility tracking */
+  formatVersion: string;
+
+  /** List of entity types included in this backup */
+  entities: string[];
+
+  /** Correlation ID for tracking related operations */
+  correlationId?: string;
+
+  /** Additional custom metadata */
+  [key: string]: unknown;
+}
+
+/**
+ * Metadata a caller supplies when requesting a backup. The factory functions
+ * add `triggeredBy` and `formatVersion` before persistence.
+ */
+export interface BackupMetadataInput {
+  /** Source of the backup trigger (e.g., "scheduled", "manual", "pre-deployment") */
+  source: string;
+
+  /** List of entity types included in this backup */
+  entities: string[];
+
+  /** Correlation ID for tracking related operations */
+  correlationId?: string;
+
+  /** Additional custom metadata */
+  [key: string]: unknown;
+}
+
 export interface Backup {
   /** Unique identifier for this backup (timestamp-based for sorting) */
   id: string;
@@ -43,25 +85,7 @@ export interface Backup {
   error?: string;
 
   /** Additional metadata about the backup */
-  metadata: {
-    /** Source of the backup trigger (e.g., "scheduled", "manual", "pre-deployment") */
-    source: string;
-
-    /** Actor who triggered the backup (user ID or "system") */
-    triggeredBy: string;
-
-    /** Backup format version for compatibility tracking */
-    formatVersion: string;
-
-    /** List of entity types included in this backup */
-    entities: string[];
-
-    /** Correlation ID for tracking related operations */
-    correlationId?: string;
-
-    /** Additional custom metadata */
-    [key: string]: unknown;
-  };
+  metadata: BackupMetadata;
 }
 
 /**
@@ -71,7 +95,7 @@ export function createBackup(
   size: number,
   recordCount: number,
   checksum: string,
-  metadata: Backup["metadata"],
+  metadata: BackupMetadataInput,
   triggeredBy: string = "system",
 ): Backup {
   const timestamp = Date.now();
@@ -94,7 +118,7 @@ export function createBackup(
  * Factory function to create a pending Backup entity (for tracking in-progress backups).
  */
 export function createPendingBackup(
-  metadata: Backup["metadata"],
+  metadata: BackupMetadataInput,
   triggeredBy: string = "system",
 ): Backup {
   const timestamp = Date.now();

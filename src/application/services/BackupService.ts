@@ -1,15 +1,14 @@
 import type { BackupRepository, BackupQuery } from "@/domain/repositories/BackupRepository";
-import type { RecordRepository } from "@/domain/repositories/IRecordRepository";
+import type { IRecordRepository } from "@/domain/repositories/IRecordRepository";
 import type { StatsRepository } from "@/domain/repositories/StatsRepository";
 import type { AuditLogRepository } from "@/domain/repositories/AuditLogRepository";
 import {
-  createBackup,
   createPendingBackup,
   markBackupCompleted,
   markBackupFailed,
   isBackupRestorable,
   type Backup,
-  type BackupMetadata,
+  type BackupMetadataInput,
 } from "@/domain/entities/Backup";
 import { createHash } from "crypto";
 
@@ -78,7 +77,7 @@ export class BackupService {
    */
   constructor(
     private readonly backupRepository: BackupRepository,
-    private readonly recordRepository: RecordRepository,
+    private readonly recordRepository: IRecordRepository,
     private readonly statsRepository: StatsRepository,
     private readonly auditLogRepository: AuditLogRepository,
   ) {}
@@ -105,7 +104,7 @@ export class BackupService {
    * ```
    */
   async createBackup(
-    metadata: BackupMetadata,
+    metadata: BackupMetadataInput,
     triggeredBy: string = "system",
   ): Promise<Backup> {
     try {
@@ -131,6 +130,7 @@ export class BackupService {
 
       await this.backupRepository.save(completedBackup);
 
+      const { correlationId } = metadata;
       await this.auditLogRepository.create({
         timestamp: Date.now(),
         entityType: "Backup",
@@ -146,10 +146,9 @@ export class BackupService {
             checksum,
           },
         },
-        metadata: {
-          source: metadata.source,
-          correlationId: metadata.correlationId,
-        },
+        metadata: correlationId !== undefined
+          ? { source: metadata.source, correlationId }
+          : { source: metadata.source },
       });
 
       return completedBackup;
@@ -209,10 +208,7 @@ export class BackupService {
           size: restoreResult.size,
         },
       },
-      metadata: {
-        source: "restore",
-        backupTimestamp: restoreResult.backupTimestamp,
-      },
+      metadata: { source: "restore", backupTimestamp: restoreResult.backupTimestamp },
     });
 
     return {

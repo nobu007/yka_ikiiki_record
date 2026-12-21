@@ -1,6 +1,7 @@
 import { makeServer } from "./server";
 
 declare global {
+  // eslint-disable-next-line no-var -- ambient global declarations cannot use let
   var mirageServer: ReturnType<typeof makeServer> | undefined;
 }
 

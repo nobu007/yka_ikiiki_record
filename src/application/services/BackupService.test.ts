@@ -1,10 +1,28 @@
 import { BackupService } from "./BackupService";
-import type { Backup, BackupMetadata } from "@/domain/entities/Backup";
+import type { Backup, BackupMetadataInput } from "@/domain/entities/Backup";
 import type { RestoreResult } from "@/domain/repositories/BackupRepository";
 import type { BackupQuery, BackupQueryResult } from "@/domain/repositories/BackupRepository";
-import type { Record } from "@/domain/entities/Record";
-import type { Stats } from "@/domain/entities/Stats";
 import type { AuditLog } from "@/domain/entities/AuditLog";
+
+/**
+ * Local row shapes matching the fixtures used by these tests.
+ * The mocks are injected into BackupService via `as any`, so their
+ * internal storage types only need to match the literal fixtures below.
+ */
+interface RecordRow {
+  id: number;
+  date: string;
+  studentName: string;
+  comment: string;
+  mood: string;
+}
+
+interface StatsRow {
+  id: number;
+  date: string;
+  totalRecords: number;
+  moodDistribution: { [key: string]: number };
+}
 
 describe("BackupService", () => {
   let backupService: BackupService;
@@ -87,10 +105,10 @@ describe("BackupService", () => {
   }
 
   function createMockRecordRepository() {
-    const records: Record[] = [];
+    const records: RecordRow[] = [];
     return {
-      create: jest.fn(async (record: Omit<Record, "id">) => {
-        const newRecord: Record = { ...record, id: records.length + 1 };
+      create: jest.fn(async (record: Omit<RecordRow, "id">) => {
+        const newRecord: RecordRow = { ...record, id: records.length + 1 };
         records.push(newRecord);
         return newRecord;
       }),
@@ -100,22 +118,22 @@ describe("BackupService", () => {
         const index = records.findIndex((r) => r.id === id);
         if (index !== -1) records.splice(index, 1);
       }),
-      _addRecord: (record: Record) => records.push(record),
+      _addRecord: (record: RecordRow) => records.push(record),
       _clear: () => records.length = 0,
     };
   }
 
   function createMockStatsRepository() {
-    const stats: Stats[] = [];
+    const stats: StatsRow[] = [];
     return {
-      create: jest.fn(async (stat: Omit<Stats, "id">) => {
-        const newStat: Stats = { ...stat, id: stats.length + 1 };
+      create: jest.fn(async (stat: Omit<StatsRow, "id">) => {
+        const newStat: StatsRow = { ...stat, id: stats.length + 1 };
         stats.push(newStat);
         return newStat;
       }),
       findAll: jest.fn(async () => [...stats]),
       save: jest.fn(),
-      _addStats: (stat: Stats) => stats.push(stat),
+      _addStats: (stat: StatsRow) => stats.push(stat),
       _clear: () => stats.length = 0,
     };
   }
@@ -151,7 +169,7 @@ describe("BackupService", () => {
 
   describe("createBackup", () => {
     it("should create a backup with all data repositories", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -169,7 +187,7 @@ describe("BackupService", () => {
     });
 
     it("should create a backup with default system actor", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "scheduled",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -181,7 +199,7 @@ describe("BackupService", () => {
     });
 
     it("should create a backup with custom correlation ID", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "pre-deployment",
         entities: ["Record", "Stats", "AuditLog"],
         correlationId: "deploy-abc-123",
@@ -213,7 +231,7 @@ describe("BackupService", () => {
         moodDistribution: { happy: 1, focused: 1 },
       });
 
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -242,7 +260,7 @@ describe("BackupService", () => {
         mood: "happy",
       });
 
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -254,7 +272,7 @@ describe("BackupService", () => {
     });
 
     it("should save backup to repository", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -267,7 +285,7 @@ describe("BackupService", () => {
     });
 
     it("should handle empty repositories gracefully", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -279,7 +297,7 @@ describe("BackupService", () => {
     });
 
     it("should log backup creation in audit log", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -303,7 +321,7 @@ describe("BackupService", () => {
     let existingBackup: Backup;
 
     beforeEach(async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -378,7 +396,7 @@ describe("BackupService", () => {
         mockAuditLogRepository as any,
       );
 
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -400,7 +418,7 @@ describe("BackupService", () => {
       });
 
       expect(manualBackups.length).toBeGreaterThanOrEqual(1);
-      expect(manualBackups[0].metadata.source).toBe("manual");
+      expect(manualBackups[0]!.metadata.source).toBe("manual");
     });
 
     it("should filter backups by status", async () => {
@@ -460,7 +478,7 @@ describe("BackupService", () => {
         mockAuditLogRepository as any,
       );
 
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "scheduled",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -496,7 +514,7 @@ describe("BackupService", () => {
     });
 
     it("should return backup if found", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "manual",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -525,7 +543,7 @@ describe("BackupService", () => {
 
   describe("getLatestBackup", () => {
     it("should return the most recent completed backup", async () => {
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "scheduled",
         entities: ["Record", "Stats", "AuditLog"],
       };
@@ -566,7 +584,7 @@ describe("BackupService", () => {
         mockAuditLogRepository as any,
       );
 
-      const metadata: BackupMetadata = {
+      const metadata: BackupMetadataInput = {
         source: "scheduled",
         entities: ["Record", "Stats", "AuditLog"],
       };

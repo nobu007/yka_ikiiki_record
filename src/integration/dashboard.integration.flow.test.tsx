@@ -36,6 +36,7 @@ describe("Dashboard Integration - Data Flow", () => {
       notification: { show: false, message: "", type: "success" },
       handleGenerate: mockHandleInitialGeneration,
       isLoadingMessage: null,
+      clearNotification: jest.fn(),
     });
   });
 
@@ -70,6 +71,7 @@ describe("Dashboard Integration - Data Flow", () => {
         notification: { show: false, message: "", type: "success" },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: null,
+        clearNotification: jest.fn(),
       });
 
       render(
@@ -97,6 +99,7 @@ describe("Dashboard Integration - Data Flow", () => {
         notification: { show: false, message: "", type: "success" },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: LOADING_MESSAGES.GENERATING_DATA,
+        clearNotification: jest.fn(),
       });
 
       render(
@@ -128,6 +131,7 @@ describe("Dashboard Integration - Data Flow", () => {
         },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: null,
+        clearNotification: jest.fn(),
       });
 
       render(
@@ -155,6 +159,7 @@ describe("Dashboard Integration - Data Flow", () => {
         },
         handleGenerate: mockHandleInitialGeneration,
         isLoadingMessage: null,
+        clearNotification: jest.fn(),
       });
 
       render(

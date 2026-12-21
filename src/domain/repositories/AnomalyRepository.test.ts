@@ -171,13 +171,8 @@ describe("AnomalyRepository Interface", () => {
   describe("Type Safety", () => {
     it("should enforce return types for all methods", () => {
       // This is a compile-time check that the interface is well-typed
-      // If the interface is malformed, this will cause a TypeScript error
-
-      type MethodSignatures = {
-        [K in keyof AnomalyRepository]: AnomalyRepository[K];
-      };
-
-      // If we get here without TypeScript errors, the interface is valid
+      // The MockAnomalyRepository above fails to compile if the interface
+      // is malformed, so reaching this point proves the interface is valid
       expect(true).toBe(true);
     });
 
@@ -256,7 +251,7 @@ describe("AnomalyRepository Interface", () => {
 
       sortFields.forEach((field) => {
         const options: AnomalyFilterOptions = {
-          sortBy: field,
+          sortBy: field!,
         };
         expect(options.sortBy).toBe(field);
       });

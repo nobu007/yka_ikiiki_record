@@ -40,6 +40,7 @@ describe("StatsRepository Integration", () => {
             timeOfDayStats: { morning: 3.4, afternoon: 3.5, evening: 3.6 },
           };
         }),
+        findAll: jest.fn().mockResolvedValue([] as Stats[]),
       };
 
       // Act
@@ -75,6 +76,7 @@ describe("StatsRepository Integration", () => {
         }),
         saveStats: jest.fn().mockResolvedValue(undefined),
         generateSeedData: jest.fn().mockResolvedValue(undefined),
+        findAll: jest.fn().mockResolvedValue([] as Stats[]),
       };
 
       // Act

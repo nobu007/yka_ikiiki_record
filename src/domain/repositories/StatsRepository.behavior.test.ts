@@ -47,6 +47,11 @@ describe("StatsRepository Method Behavior", () => {
         .mockResolvedValue(undefined) as unknown as jest.MockedFunction<
         StatsRepository["generateSeedData"]
       >,
+      findAll: jest
+        .fn()
+        .mockResolvedValue([mockStats]) as unknown as jest.MockedFunction<
+        StatsRepository["findAll"]
+      >,
     };
   });
 

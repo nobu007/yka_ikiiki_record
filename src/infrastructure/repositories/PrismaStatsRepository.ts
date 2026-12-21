@@ -44,6 +44,15 @@ export class PrismaStatsRepository implements StatsRepository {
     );
   }
 
+  /**
+   * Returns all stats as an array.
+   * Stats is an aggregate singleton, so this returns the current snapshot
+   * as a one-element array (mirrors MockStatsRepository for BackupService).
+   */
+  async findAll(): Promise<Stats[]> {
+    return [await this.getStats()];
+  }
+
   async saveStats(stats: Stats): Promise<void> {
     await withDatabaseTimeout(
       (async () => {

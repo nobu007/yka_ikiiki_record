@@ -127,7 +127,7 @@ describe("GET /api/backup", () => {
 
     mockCreateBackupService.mockReturnValue(backupService);
 
-    await backupService.createBackup({ source: "manual" }, "test-user");
+    await backupService.createBackup({ source: "manual", entities: ["Record", "Stats", "AuditLog"] }, "test-user");
   });
 
   test("returns list of all backups", async () => {
@@ -187,8 +187,8 @@ describe("GET /api/backup", () => {
   });
 
   test("supports limit query parameter", async () => {
-    await backupService.createBackup({ source: "manual" }, "test-user");
-    await backupService.createBackup({ source: "manual" }, "test-user");
+    await backupService.createBackup({ source: "manual", entities: ["Record", "Stats", "AuditLog"] }, "test-user");
+    await backupService.createBackup({ source: "manual", entities: ["Record", "Stats", "AuditLog"] }, "test-user");
 
     const request = new NextRequest("http://localhost:3000/api/backup?limit=2", {
       method: "GET",
@@ -203,8 +203,8 @@ describe("GET /api/backup", () => {
   });
 
   test("supports offset query parameter for pagination", async () => {
-    await backupService.createBackup({ source: "manual" }, "test-user");
-    await backupService.createBackup({ source: "manual" }, "test-user");
+    await backupService.createBackup({ source: "manual", entities: ["Record", "Stats", "AuditLog"] }, "test-user");
+    await backupService.createBackup({ source: "manual", entities: ["Record", "Stats", "AuditLog"] }, "test-user");
 
     const firstRequest = new NextRequest("http://localhost:3000/api/backup?limit=1", {
       method: "GET",

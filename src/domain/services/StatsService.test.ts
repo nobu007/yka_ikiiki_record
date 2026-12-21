@@ -38,6 +38,7 @@ describe("StatsService", () => {
       getStats: jest.fn(),
       saveStats: jest.fn(),
       generateSeedData: jest.fn(),
+      findAll: jest.fn().mockResolvedValue([] as Stats[]),
     };
 
     mockGenerateEmotion.mockReturnValue(3.5);

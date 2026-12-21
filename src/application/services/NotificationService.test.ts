@@ -8,10 +8,9 @@ import {
   NotificationPriority,
   NotificationDeliveryStatus,
   type NotificationProvider,
-  type Notification,
   type NotificationConfig,
 } from "@/domain/entities/NotificationProvider";
-import type { Anomaly } from "@/domain/entities/Anomaly";
+import type { Anomaly, AnomalyContext } from "@/domain/entities/Anomaly";
 
 describe("NotificationService", () => {
   let notificationService: NotificationService;
@@ -293,7 +292,7 @@ describe("NotificationService", () => {
           date: "2026-03-30",
           emotionAverage: 85,
           threshold: 70,
-        },
+        } as unknown as AnomalyContext,
         recommendations: ["Check student wellbeing", "Review recent records"],
         acknowledged: false,
       };
@@ -332,7 +331,7 @@ describe("NotificationService", () => {
           date: "2026-03-30",
           emotionAverage: 25,
           threshold: 40,
-        },
+        } as unknown as AnomalyContext,
         recommendations: ["Immediate attention required"],
         acknowledged: false,
       };
@@ -356,7 +355,7 @@ describe("NotificationService", () => {
         "teacher@example.com",
       ]);
 
-      const callArgs = sendViaProviderSpy.mock.calls[0];
+      const callArgs = sendViaProviderSpy.mock.calls[0]!;
       expect(callArgs[2]).toContain("EMOTION DROP");
       expect(callArgs[3]).toContain("Severe emotion drop detected");
     });
@@ -372,7 +371,7 @@ describe("NotificationService", () => {
           studentName: "Bob Johnson",
           date: "2026-03-30",
           missingDays: 5,
-        },
+        } as unknown as AnomalyContext,
         recommendations: ["Contact student"],
         acknowledged: false,
       };
@@ -541,9 +540,9 @@ describe("NotificationService", () => {
       const status = await notificationService.getProviderStatus();
 
       expect(status).toHaveLength(2);
-      expect(status[0].id).toBe("provider-1");
-      expect(status[0].status).toBe(NotificationProviderStatus.ACTIVE);
-      expect(status[1].status).toBe(NotificationProviderStatus.INACTIVE);
+      expect(status[0]!.id).toBe("provider-1");
+      expect(status[0]!.status).toBe(NotificationProviderStatus.ACTIVE);
+      expect(status[1]!.status).toBe(NotificationProviderStatus.INACTIVE);
     });
 
     it("should filter providers by channel", async () => {
@@ -558,7 +557,7 @@ describe("NotificationService", () => {
       );
 
       expect(status).toHaveLength(1);
-      expect(status[0].channels).toContain(
+      expect(status[0]!.channels).toContain(
         NotificationChannel.ANOMALY_DETECTION,
       );
     });
@@ -712,7 +711,7 @@ describe("NotificationService", () => {
         NotificationProviderStatus.SUSPENDED,
       );
 
-      expect(updated.status).toBe(NotificationProviderStatus.SUSPENDED);
+      expect(updated!.status).toBe(NotificationProviderStatus.SUSPENDED);
       expect(mockProviderRepository.updateStatus).toHaveBeenCalledWith(
         mockEmailProvider.id,
         NotificationProviderStatus.SUSPENDED,

@@ -1,4 +1,3 @@
-import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { PerformanceMonitor } from "./performance-monitor";
 import { PERFORMANCE_MONITOR_CONSTANTS } from "@/lib/constants";
 import { globalLogger } from "./structured-logger";
@@ -95,7 +94,7 @@ describe("PerformanceMonitor", () => {
       expect(stats?.avgDuration).toBeGreaterThan(0);
       expect(stats?.minDuration).toBeGreaterThan(0);
       expect(stats?.maxDuration).toBeGreaterThan(0);
-      expect(stats?.maxDuration).toBeGreaterThanOrEqual(stats?.minDuration);
+      expect(stats?.maxDuration).toBeGreaterThanOrEqual(stats?.minDuration ?? 0);
     });
 
     it("should attach metadata to measurements", () => {

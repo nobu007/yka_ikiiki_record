@@ -19,7 +19,7 @@
  * ```
  */
 
-export type AuditOperation = "create" | "update" | "delete";
+export type AuditOperation = "create" | "update" | "delete" | "restore";
 
 export interface AuditLog {
   /** Unique identifier for this audit entry */

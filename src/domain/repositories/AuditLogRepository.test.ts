@@ -117,6 +117,16 @@ describe("AuditLogRepository Interface", () => {
         this.logs.set(log.id, log);
       }
 
+      async create(log: Omit<AuditLog, "id">): Promise<AuditLog> {
+        const saved: AuditLog = { ...log, id: `audit-${this.logs.size + 1}` };
+        this.logs.set(saved.id, saved);
+        return saved;
+      }
+
+      async findAll(): Promise<AuditLog[]> {
+        return Array.from(this.logs.values());
+      }
+
       async findById(id: string): Promise<AuditLog | null> {
         return this.logs.get(id) ?? null;
       }

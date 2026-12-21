@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-06T14:35:16Z",
+  "verified_at": "2026-12-20T20:52:25Z",
   "long_term": {
     "summary": "教育現場で生徒の心の成長と学級文化を可視化し、本番利用・PostgreSQL永続化・耐久性・品質監視を実際の証拠で満たす。既存P1→P2→P3の順を維持する。",
-    "source": "PURPOSE.md",
-    "source_hash": "git-blob:74ecfd43d15559d7216fa9ed2339224de50a7f41",
-    "updated_at": "2026-10-26"
+    "source": "docs/GOAL_LONG_TERM.md",
+    "source_hash": "git-blob:9e9d925fd13d9e85b4a058e0429ec70e065b29b5",
+    "updated_at": "2026-12-21"
   },
   "short_term": {
     "summary": "約30分の読み取り照合で、現行コミット・停止した評価/着地段階・既存P1のデプロイ前提と受入証拠を対応づけ、不明と不足を記録する。停止解除やデプロイは行わない。",
-    "source": "docs/MILESTONES.md",
-    "source_hash": "git-blob:ff064e0f63a1cc702ec90060877d356ea3930f0d",
-    "updated_at": "2026-10-26",
+    "source": "ORDER.md",
+    "source_hash": "git-blob:0e7ae423b010f5907dade6a7f5a9c054f196ac1b",
+    "updated_at": "2026-12-21",
     "status": "not_started"
   }
 }

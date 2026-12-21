@@ -61,8 +61,11 @@ try {
     // or *.md change, and CI policy scripts are not application changes.
     // vercel-ignore previously used a narrower list than classify, which
     // forced application builds for documentation-only PRs (PR #97).
+    // The commit-msg guard runner (tools/commit_guard.py) is repository
+    // policy tooling with no application surface; leaving it out routed
+    // PR #96's docs+guard diff to the application lane (PR #96).
     if (path.startsWith('docs/') || path.endsWith('.md')) return true;
-    if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh'].includes(path)) return true;
+    if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh', 'tools/commit_guard.py'].includes(path)) return true;
     return path === 'vercel.json' && vercelConfigOnly(base);
   }
   const docsOnly = paths.length > 0 && paths.every(policyOnly);

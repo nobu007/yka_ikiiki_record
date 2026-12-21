@@ -66,4 +66,18 @@ describe('vercel-ignore fallback base', () => {
     change(dir, path.join('docs', 'dot-worker-instructions.md'), 'worker');
     assert.strictEqual(run(dir), 0);
   });
+
+  // PR #96 regression: tools/commit_guard.py is repository policy tooling
+  // (commit-msg guard runner, no application surface). It was outside the
+  // shared policy allowlist, so the PR's docs+guard diff routed to the
+  // application lane and forced five Vercel builds plus the full CI lane.
+  test('skips build for PR #96 style policy-tool plus docs changes', () => {
+    const dir = fixture({ withOrigin: true });
+    fs.mkdirSync(path.join(dir, 'docs'));
+    fs.mkdirSync(path.join(dir, 'tools'));
+    change(dir, path.join('docs', 'DOT.md'), 'worker procedure');
+    change(dir, path.join('docs', 'dot-worker-instructions.md'), 'worker');
+    change(dir, path.join('tools', 'commit_guard.py'), 'guard runner');
+    assert.strictEqual(run(dir), 0);
+  });
 });

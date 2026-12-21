@@ -1,0 +1,81 @@
+{
+  "schema": "pr-96-repair-evidence/v1",
+  "task_id": "tas-task-2dea0f6eec9f1dfbe07b4324d8d2001fa7008ed846e647545b6f9db4e1a1378a",
+  "reported_failure": {
+    "pr": 96,
+    "head_sha": "56fdfc694f97f0b3e6d53cb5472717ce16ea1dfe",
+    "branch": "tas/auto/skill-OI-20261219-206",
+    "checks_failed": [
+      "Vercel – yka-ikiiki-record",
+      "Vercel – yka-ikiiki-record-hmbh",
+      "Vercel – yka-ikiiki-record-nxz8",
+      "Vercel – yka-ikiiki-record-r26q",
+      "Vercel – yka-ikiiki-record-wv1z",
+      "ci/woodpecker/pr/woodpecker"
+    ],
+    "checks_observed_at": "2026-12-19T08:25:04Z"
+  },
+  "root_causes": [
+    {
+      "id": "RC1",
+      "summary": "tools/commit_guard.py was outside the shared policy allowlist in scripts/ci/routing.cjs policyOnly(), so PR #96's diff (4 docs paths + the commit-msg guard runner) classified as application scope and forced the full CI lane plus application builds on all five Vercel projects.",
+      "fix": "Added 'tools/commit_guard.py' to the CI policy script allowlist shared by classify and vercel-ignore modes, with a routing.test.cjs regression test covering the PR #96 diff shape. Commit 6ffab248bdb4ce8e55c2db257a789b9d2767d84d."
+    },
+    {
+      "id": "RC2",
+      "summary": "The application build itself was broken at PR #96's merge base 732fcd89 (UserRole exported as a zod value only, 392 strict-mode tsc errors), so every forced application build failed. Already repaired on main by PR #98 (9acfae94); not re-fixed here.",
+      "fix": "None required in this change; see docs/ci/pr-97-repair-evidence.json for the #98 repair record."
+    }
+  ],
+  "verification": {
+    "vercel_ignore_reproduction": {
+      "command": "node scripts/ci/verify-vercel-ignore-prs.cjs --repo . --main HEAD --head pr96=56fdfc694f97f0b3e6d53cb5472717ce16ea1dfe",
+      "merge_base_with_main": "732fcd89ea6a7ae32fe10874c4f17000a60e6665",
+      "changed_paths": [
+        "docs/DOT.md",
+        "docs/MILESTONES.md",
+        "docs/dot-worker-instructions.md",
+        "docs/llm-wiki/relations.md",
+        "tools/commit_guard.py"
+      ],
+      "pr_head_own_script": {
+        "exit_code": 1,
+        "message": "Planning-only scope not proven: build normally.",
+        "vercel_action": "build"
+      },
+      "main_script_on_pr_head": {
+        "main_sha": "6ffab248bdb4ce8e55c2db257a789b9d2767d84d",
+        "exit_code": 0,
+        "message": "Planning files only: skip application build.",
+        "vercel_action": "skip build"
+      }
+    },
+    "classify_reproduction": {
+      "setup": "throwaway shared clone; branch from 732fcd89 with the five PR #96 paths applied from 56fdfc69; CI_COMMIT_TARGET_BRANCH=main",
+      "old_script_at_732fcd89": {
+        "scope": "application"
+      },
+      "fixed_script": {
+        "scope": "documentation-and-ci-policy"
+      }
+    },
+    "regression_suite": {
+      "command": "node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "new_tests": [
+        "scripts/ci/routing.test.cjs::vercel-ignore fallback base::skips build for PR #96 style policy-tool plus docs changes"
+      ]
+    },
+    "unverified": [
+      "Live Vercel and Woodpecker re-runs on PR #96: CI providers execute scripts/ci/routing.cjs from each PR head, and PR #96's branch still carries the old script at head 56fdfc69 (checks dated 2026-12-19). The branch must be updated onto current main by its owning lane before the stale failures clear; this change does not push or rebase that branch.",
+      "Woodpecker's original failing step log is on an external tailnet URL and was not directly accessible."
+    ]
+  },
+  "external_boundary": {
+    "duplicate_vercel_projects": "Five Vercel projects (yka-ikiiki-record, -hmbh, -nzx8, -r26q, -wv1z) all build this repository; consolidation is an owner/account-side action, not fixable in-repo.",
+    "database_url": "DATABASE_URL is not set in the Vercel project environment; owner/account-side configuration.",
+    "pr_branch_update": "PR #96's branch tas/auto/skill-OI-20261219-206 belongs to another run's publish lane; updating/rebasing it is outside this task's write scope."
+  }
+}

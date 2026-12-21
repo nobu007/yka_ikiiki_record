@@ -54,3 +54,20 @@ Each entry includes: date, change summary, validation evidence, and restoration 
 4. apexcharts `PointAnnotations.label` is an object (`{ text }`), not a string.
 
 **Remaining boundary**: Vercel account state (5 duplicate projects, missing DATABASE_URL project env) is a Human Operator decision (MS-002); e2e not run on this host (playwright browser binaries absent — CI installs them itself).
+
+## 2026-12-21 — prevent: gate the CI policy regression suite and run the application lane on main
+
+**Trigger**: Prevent-recurrence stage for the PR #97 CI failure (see the fix entry above).
+
+**Causes being prevented**:
+1. `scripts/ci/check.sh` only syntax-checked `routing.cjs` (`node --check`); the CI policy regression suites (`routing.test.cjs`, `verify-vercel-ignore-prs.test.cjs`) were never executed by any gate, so a future vercel-ignore/classify allowlist divergence (fix entry root cause 1) could silently return.
+2. The canonical lane ran only on PRs whose diff classified as application scope. While PR diffs stayed documentation-only, no gate ever ran the application build on main, so the 2026-03-30 → 2026-12-20 build rot (392 strict-mode type errors + the UserRole type-only export) accumulated undetected (fix entry root cause 2).
+
+**Changes**:
+- `scripts/ci/check.sh` runs `node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs` before the documentation early-exit, so both lanes gate-execute the PR #97 regression class (7 tests: fallback base, docs-only classification, per-PR verifier, argument validation).
+- `.woodpecker.yml` adds a `push` + `branch: main` trigger for the same canonical lane. A main-vs-main diff is empty, `docsOnly` requires `paths.length > 0`, so merged main revisions classify as application scope and always get the full build/lint/test gate — build rot on main can no longer accumulate while PR diffs are documentation-only.
+- `package.json` adds a `type-check` script (`tsc --noEmit`) as the canonical local type gate; `next build` type-checks the same tsconfig include, so a local `pnpm run type-check` exit 0 predicts the build-time type check.
+
+**Validation**: `node --test` both policy suites 7/7 pass, 0 skipped at HEAD; `bash -n scripts/ci/check.sh` exit 0; `tsc --noEmit` exit 0 at HEAD (run via the deps-installed twin checkout at fd987f8d — same TypeScript content; this run worktree has no node_modules).
+
+**Remaining boundary**: unchanged from the fix entry — Vercel account state (5 duplicate projects, missing DATABASE_URL project env) stays a Human Operator decision (MS-002); e2e runs only in CI (playwright browsers absent on this host).

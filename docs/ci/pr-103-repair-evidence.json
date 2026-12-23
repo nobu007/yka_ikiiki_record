@@ -1,0 +1,89 @@
+{
+  "schema": "pr-103-repair-evidence/v1",
+  "stage": "care-fix",
+  "observed_at": "2026-12-23T01:12:02Z",
+  "target": {
+    "repository": "nobu007/yka_ikiiki_record",
+    "pr": 103,
+    "url": "https://github.com/nobu007/yka_ikiiki_record/pull/103",
+    "state": "open",
+    "draft": false,
+    "base": "main",
+    "base_sha": "1c5c765c379e45dc2d881dc2941dcedff5c5ca3a",
+    "head": "tas/auto/skill-OI-20261223-159",
+    "head_sha": "1cbd29b61786adf51e55bbd951af49db366d0b5a"
+  },
+  "github_observations": {
+    "changed_paths": [
+      "AGENTS.md",
+      "docs/DOT.md",
+      "docs/dot-worker-instructions.md",
+      "docs/llm-wiki/relations.md",
+      "tools/commit_guard.py"
+    ],
+    "combined_status": [
+      {"context": "Vercel – yka-ikiiki-record", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-wv1z", "state": "failure"},
+      {"context": "ci/woodpecker/pr/woodpecker", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-nxz8", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-hmbh", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-r26q", "state": "success"}
+    ],
+    "vercel_bot_comment": {
+      "url": "https://github.com/nobu007/yka_ikiiki_record/pull/103#issuecomment-7973737562",
+      "project_statuses": [
+        {"name": "yka-ikiiki-record", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+        {"name": "yka-ikiiki-record-r26q", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+        {"name": "yka-ikiiki-record-wv1z", "rootDirectory": "vite_app", "nextCommitStatus": "FAILED"},
+        {"name": "yka-ikiiki-record-nxz8", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+        {"name": "yka-ikiiki-record-hmbh", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"}
+      ],
+      "failed_deployment_url": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-wv1z/43nV8bx8ELTZDsmvV7WNKCPLMNc1"
+    }
+  },
+  "repository_configuration_at_pr_head": {
+    "vercel_json": {
+      "blob_sha": "84122fd1489e09faa023704daf137371496c952a",
+      "framework": "nextjs",
+      "buildCommand": "pnpm exec prisma generate && npx next build",
+      "installCommand": "pnpm install --no-frozen-lockfile",
+      "ignoreCommand": "node scripts/ci/routing.cjs vercel-ignore",
+      "rootDirectory_key_present": false
+    },
+    "package_json": {
+      "blob_sha": "32d5e389427e2db4d5dcb26ee98db6338b2b7e24",
+      "name": "lively-demo",
+      "build_script": "next build"
+    },
+    "configured_root_path": {
+      "path": "vite_app",
+      "github_contents_lookup_at_head": "404 Not Found",
+      "local_checkout_presence": false
+    },
+    "interpretation": "The PR does not change the repository deployment configuration, package manifest, or application source. The project-specific Vercel rootDirectory reported for wv1z points to a path absent from the PR head; the other four projects report null and are deployed."
+  },
+  "reproduction": {
+    "root_build_equivalent": {
+      "checkout_sha": "1c5c765c379e45dc2d881dc2941dcedff5c5ca3a",
+      "reason_same_application_inputs": "The PR changed-path list contains no application source, package.json, pnpm-lock.yaml, or vercel.json changes.",
+      "install_command": "pnpm install --frozen-lockfile",
+      "install_exit_code": 0,
+      "install_result": "Lockfile was up to date; 719 packages installed.",
+      "build_command": "export DATABASE_PROVIDER=prisma; pnpm exec prisma generate && npx next build",
+      "build_exit_code": 0,
+      "build_result": "Prisma Client generated and Next.js production build compiled, type-checked, and generated all 21 static pages successfully."
+    },
+    "vercel_deployment": {
+      "result": "not_reproduced",
+      "reason": "The Vercel deployment page could not be opened by the available web tool, the Vercel CLI is not installed, and Vercel deployment logs were unavailable.",
+      "earliest_failing_step": "unknown",
+      "build_or_later_deployment_steps": "not observable for the wv1z project"
+    }
+  },
+  "assessment": {
+    "likely_root_cause": "External Vercel project configuration: yka-ikiiki-record-wv1z has Root Directory set to vite_app, which does not exist at PR #103's head.",
+    "repository_fix_supported": false,
+    "external_follow_up": "The Vercel project owner should clear or correct wv1z Root Directory to the repository root and rerun PR #103 checks.",
+    "not_claimed": "The exact Vercel failure step and error text are unverified; the successful repository-root build does not prove the Vercel deployment itself is fixed."
+  }
+}

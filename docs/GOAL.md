@@ -1,6 +1,6 @@
 # GOAL
 
-Updated: 2026-12-21
+Updated: 2026-12-24
 
 ## 正本への参照
 
@@ -8,8 +8,8 @@ Updated: 2026-12-21
 
 ## Active Goal
 
-[MS-001](MILESTONES.md#ms-001-停止段階とデプロイ前提を約30分で照合) の読み取り照合。GitHub `main` と停止した実行を対応付け、現在の証拠が支える範囲を整理する。
+none
 
 ## Next Action
 
-Milestone Work: [W-MS001-01](MILESTONES.md#work-w-ms001-01)
+none

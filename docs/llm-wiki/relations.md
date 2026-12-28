@@ -85,14 +85,17 @@ Repository: yka_ikiiki_record
   TAS owns rollout and hook installation; this repository owns its tracked copy
   and `COMMIT_GUARD.json` rules.
 - Canonical sources: tas-repository-standard:`skills/repository-standard-maintenance/SKILL.md`,
-  tas-repository-standard:`skills/repository-standard-maintenance/commit_guard.py`.
+  tas-repository-standard:`skills/repository-standard-maintenance/commit_guard.py`,
+  tas-repository-standard:`skills/repository-standard-maintenance/commit_guard.baseline.json`.
 - Change rule: when the pinned runner or baseline changes, use the TAS rollout
   to update this repository and verify the configured hook against the target
   root; do not edit the host-wide hook as a repository fix.
-- Evidence: tas-repository-standard:skills/repository-standard-maintenance/SKILL.md sha256:1eff0dbb34d68d9864ba5c9dc6371e1a58f99b92d5c8685a27d6141ac01398d6
-- Evidence: tas-repository-standard:skills/repository-standard-maintenance/commit_guard.py sha256:65893e41d302fa22474e89c73ba46f70d85fb639e8d66e9c9f35f8bf63219b08
-- Evidence: yka_ikiiki_record:tools/commit_guard.py sha256:65893e41d302fa22474e89c73ba46f70d85fb639e8d66e9c9f35f8bf63219b08
+- Evidence: tas-repository-standard:skills/repository-standard-maintenance/SKILL.md sha256:9f96375bfe83e9c27da508203bfe56ce3a0b1ba0471fc37233afa2624eb40dc0
+- Evidence: tas-repository-standard:skills/repository-standard-maintenance/commit_guard.py sha256:6500dd9caaecc17fcde89e5e433167c8645f0e13fd98c88f68a4e4da9c2e16ce
+- Evidence: tas-repository-standard:skills/repository-standard-maintenance/commit_guard.baseline.json sha256:1cec5cdfd129803b67e5e68cdadb16680c859c15e2735f8e5a0931d8b026da23
+- Evidence: yka_ikiiki_record:tools/commit_guard.py sha256:6500dd9caaecc17fcde89e5e433167c8645f0e13fd98c88f68a4e4da9c2e16ce
 - Evidence: yka_ikiiki_record:COMMIT_GUARD.json sha256:1cec5cdfd129803b67e5e68cdadb16680c859c15e2735f8e5a0931d8b026da23
-- Observation: The target checkout's installed `.git/hooks/commit-msg` invokes `python3 "$root/tools/commit_guard.py" --root "$root"`; the configured global hooksPath delegates to that repository hook.
+- Observation: The OI-20261223-159 run-input snapshot blobs matched the fixed skill contract; the target runner now has the exact pinned bundle content, and `COMMIT_GUARD.json` still matches the pinned baseline.
 - Observation: At the failing checkout revision, that target path and `COMMIT_GUARD.json` were absent; directly invoking the reported path reproduced Python's `can't open file` error with exit code 2. The fix adds the pinned runtime and baseline config to the repository.
-- Observation: The baseline requires the repository-local guard runtime plus the registered environment and worker entry files. After these paths were staged, `python3 tools/commit_guard.py --root .` and the installed `commit-msg` hook both exited 0; the subsequent care commit also passed its hook.
+- Observation: The baseline requires the repository-local guard runtime plus the registered environment and worker entry files. The pinned checker and direct runner checks passed in this worktree. In this execution environment, global `core.hooksPath=/dev/null` resolves the effective commit-msg path to `/dev/null/commit-msg`; there is no external delegate, so the pinned installer cannot activate the repository hook without changing host configuration.
+- Follow-up: [ ] TAS executor/host Git configuration owner — provide an effective hooks path that delegates to the repository common hooks, then run the pinned installer and verify that Git resolves `commit-msg` to the installed repository guard.

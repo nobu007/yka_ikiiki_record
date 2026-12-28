@@ -56,6 +56,25 @@ function commitChange(dir, file, text, message) {
   git(dir, 'commit', '-q', '-m', message);
 }
 
+test('a Git sweep keeps local proof readable and stages the actual fix', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-scope-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  git(dir, 'init', '-q');
+  fs.copyFileSync(path.join(repoRoot, '.gitignore'), path.join(dir, '.gitignore'));
+  git(dir, 'add', '.gitignore');
+  git(dir, 'commit', '-qm', 'base');
+  const proof = 'output/20261228-030136-786916/proof.md';
+  fs.mkdirSync(path.dirname(path.join(dir, proof)), { recursive: true });
+  fs.writeFileSync(path.join(dir, proof), 'diagnosis  \n');
+  git(dir, 'add', '-A');
+  assert.strictEqual(git(dir, 'diff', '--cached', '--name-only'), '');
+  fs.mkdirSync(path.join(dir, 'src/output'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'src/output/chart.ts'), 'export {};\n');
+  git(dir, 'add', '-A');
+  assert.strictEqual(git(dir, 'diff', '--cached', '--name-only'), 'src/output/chart.ts');
+  assert.strictEqual(fs.readFileSync(path.join(dir, proof), 'utf8'), 'diagnosis  \n');
+});
+
 describe('classify whitespace gate (PR #107 ci/woodpecker failure class)', () => {
   test('classify exits 1 when a docs-only change adds trailing whitespace', () => {
     const dir = classifyFixture();

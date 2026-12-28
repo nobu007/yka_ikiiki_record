@@ -114,6 +114,13 @@ Repository: yka_ikiiki_record
   repository-local CI defect.
 - Evidence: yka_ikiiki_record:vercel.json sha256:e1de9950d1399a4cc8a070653c09dd889ecc1871aef2118b71903d8d5e35d27d
 - Evidence: yka_ikiiki_record:output/20261228-022616-163478/proof.md sha256:28a631f3021c68fc85d95553d797d14f6e075dad8b78214366fd1dbcb9f68a6a
+- Evidence: yka_ikiiki_record:scripts/ci/pr-107-regression.test.cjs sha256:71aee93abbcf1edcff7eaf670f892652ed730ef2452b31ff95e4116f208abc94
+- Observation: The regression suite scripts/ci/pr-107-regression.test.cjs (run by
+  scripts/ci/check.sh in both CI lanes) pins the repository-side facts of this
+  boundary: vercel.json claims no absent rootDirectory, the nextjs app stays at
+  the repository root, and a vite_app directory must not be added to match the
+  stored project setting. It also pins the routing.cjs classify whitespace gate
+  that failed ci/woodpecker on PR #107's trailing-whitespace artifact.
 - Observation: PR #107 (head 347c38f8) shows Vercel – yka-ikiiki-record-wv1z=FAILURE
   while the four rootDirectory=null Vercel contexts report SUCCESS on the same head.
 - Observation: `vite_app` does not exist at any inspected head — `git cat-file -e

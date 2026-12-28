@@ -130,3 +130,37 @@ Repository: yka_ikiiki_record
   on project `yka-ikiiki-record-wv1z` (the Next.js app is at the repository root),
   then rerun PR #107's checks. Completion condition: the wv1z context succeeds on a
   head whose other Vercel contexts succeed, without a repository-side change.
+
+## vercel-project-wv1z-config
+- Status: confirmed
+- Relationship: operator — the stored Vercel project `yka-ikiiki-record-wv1z`
+  (Root Directory=`vite_app`) gates this repository's per-PR deploy check; the
+  repository cannot change that stored project setting from inside the repo.
+- Responsibility: the Vercel project owner owns Root Directory on wv1z; this
+  repository owns `vercel.json`, which has no `rootDirectory` key, so no
+  repository commit can redirect the stored project root.
+- Canonical sources: yka_ikiiki_record:`vercel.json`; PR #104 evidence artifact
+  `docs/ci/pr-103-repair-evidence.json` (commit 74e5da41, other branch) for the
+  Vercel bot project table.
+- Change rule: when the wv1z project Root Directory is cleared or corrected
+  (owner action on Vercel), rerun the blocked PR checks; until then the wv1z
+  context stays red for every PR head and must not be counted as a
+  repository-local CI defect.
+- Evidence: yka_ikiiki_record:vercel.json sha256:e1de9950d1399a4cc8a070653c09dd889ecc1871aef2118b71903d8d5e35d27d
+- Evidence: yka_ikiiki_record:docs/ci/pr-103-repair-evidence.json sha256:85a9611f883192bed3b52d2f5d84dd52a6f148596116c4b8f4503da5a35b527b
+- Evidence: yka_ikiiki_record:scripts/ci/pr-107-regression.test.cjs sha256:71aee93abbcf1edcff7eaf670f892652ed730ef2452b31ff95e4116f208abc94
+- Observation: The regression suite scripts/ci/pr-107-regression.test.cjs (run by
+  scripts/ci/check.sh in both CI lanes) pins the repository-side facts of this
+  boundary: vercel.json claims no absent rootDirectory, the nextjs app stays at
+  the repository root, and a vite_app directory must not be added to match the
+  stored project setting. It also pins the routing.cjs classify whitespace gate
+  that failed ci/woodpecker on PR #107's trailing-whitespace artifact.
+- Observation: PR #107 (head 347c38f8) shows Vercel – yka-ikiiki-record-wv1z=FAILURE
+  while the four rootDirectory=null Vercel contexts report SUCCESS on the same head.
+- Observation: `vite_app` does not exist at any inspected head — `git cat-file -e
+  347c38f8:vite_app` fails and the GitHub contents API returns 404 for that path
+  (verified 2026-12-28; recorded in output/20261228-022616-163478/proof.md on the PR #107 branch and in docs/ci/pr-103-repair-evidence.json here).
+- Follow-up: [ ] Vercel project owner — clear or correct Root Directory=`vite_app`
+  on project `yka-ikiiki-record-wv1z` (the Next.js app is at the repository root),
+  then rerun PR #107's checks. Completion condition: the wv1z context succeeds on a
+  head whose other Vercel contexts succeed, without a repository-side change.

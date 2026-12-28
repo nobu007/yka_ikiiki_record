@@ -15,7 +15,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
 
     await expect(page.getByText('データ概要')).toBeVisible();
     await expect(page.getByText('総記録数')).toBeVisible();
-    await expect(page.getByText('平均感情スコア')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '平均感情スコア', exact: true })).toBeVisible();
   });
 
   test('統計数値が正しく表示される', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/月別/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '月別感情スコア推移' })).toBeVisible({ timeout: 5000 });
   });
 
   test('曜日別チャートが表示される', async ({ page }) => {
@@ -61,7 +61,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/曜日/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '曜日別平均感情スコア' })).toBeVisible({ timeout: 5000 });
   });
 
   test('感情分布チャートが表示される', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/分布/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '感情スコア分布' })).toBeVisible({ timeout: 5000 });
   });
 
   test('時間帯別チャートが表示される', async ({ page }) => {
@@ -83,7 +83,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/時間帯/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '時間帯別平均感情スコア' })).toBeVisible({ timeout: 5000 });
   });
 
   test('生徒別感情チャートが表示される', async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/生徒/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '生徒別感情スコア' })).toBeVisible({ timeout: 5000 });
   });
 
   test('トレンドチャートが表示される', async ({ page }) => {
@@ -105,7 +105,7 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    await expect(page.locator('text=/トレンド/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('img').filter({ hasText: '感情スコア推移（上位5名）' })).toBeVisible({ timeout: 5000 });
   });
 
   test('詳細統計テーブルが表示される', async ({ page }) => {
@@ -141,8 +141,11 @@ test.describe('統計データ表示 - E2Eテスト', () => {
   });
 
   test('データ生成前は空状態が表示される', async ({ page }) => {
-    await page.goto('/dashboard');
-
+    // Previous tests may have populated the shared in-memory data store.
+    await page.route('**/api/seed', route => route.fulfill({
+      status: 404, json: {success: false, error: 'データがありません'},
+    }));
+    await page.reload();
     await expect(page.getByText('データがありません')).toBeVisible();
     await expect(page.getByText('上のボタンをクリックしてテストデータを生成してください')).toBeVisible();
   });
@@ -155,9 +158,9 @@ test.describe('統計データ表示 - E2Eテスト', () => {
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
 
-    const chartSections = page.locator('section.bg-white.rounded-lg').filter({ hasText: /^$/ });
-    const sectionCount = await chartSections.count();
-    expect(sectionCount).toBeGreaterThanOrEqual(6);
+    const chartSections = page.locator('section.bg-white.rounded-lg').filter({ has: page.getByRole('img') });
+    await expect(chartSections).toHaveCount(6);
+    await expect(page.locator('.grid > section').filter({ has: page.getByRole('img') })).toHaveCount(4);
   });
 
   test('レスポンシブ: モバイルで統計が縦積み表示される', async ({ page }) => {

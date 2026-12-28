@@ -30,10 +30,12 @@ pnpm install --frozen-lockfile
 # explicitly: without it, next build fails type checking with
 # "Module '@prisma/client' has no exported member 'PrismaClient'".
 pnpm exec prisma generate
-cp .env.example .env
+# Mirage validates any supplied URL, including the template placeholder.
+sed '/^DATABASE_URL=/d' .env.example > .env
 export DATABASE_PROVIDER=mirage
 pnpm run build
 pnpm exec eslint .
 pnpm exec jest --runInBand
 pnpm exec playwright install --with-deps
-pnpm run test:e2e
+# Retain retries and all three browsers. Stop once the gate cannot pass.
+pnpm run test:e2e --max-failures=1

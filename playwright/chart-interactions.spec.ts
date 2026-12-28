@@ -8,6 +8,8 @@ test.describe('チャートインタラクションとアクセシビリティ -
     const notification = page.getByTestId('notification-banner');
     await expect(notification).toBeVisible({ timeout: 60000 });
     await expect(notification).toHaveAttribute('data-notification-type', 'success');
+    // The notification precedes the dashboard's GET and chart render.
+    await expect(page.getByRole('heading', {name: '詳細統計'})).toBeVisible();
   });
 
   test('全てのチャートセクションが表示される', async ({ page }) => {
@@ -129,17 +131,20 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('全統計カードが同じ高さで表示される', async ({ page }) => {
     const statsCards = page.locator('.grid.grid-cols-1.md\\:grid-cols-2 > div');
 
-    const count = await statsCards.count();
-    expect(count).toBe(2);
+    await expect(statsCards).toHaveCount(2);
 
     await expect(statsCards.nth(0)).toBeVisible();
     await expect(statsCards.nth(1)).toBeVisible();
+    const heights = await statsCards.evaluateAll(cards => cards.map(card => card.clientHeight));
+    expect(heights[0]).toBe(heights[1]);
   });
 
   test('統計データのロード状態から表示状態への遷移', async ({ page }) => {
-    await page.goto('/dashboard');
-
-    await expect(page.locator('text=/データを読み込み中/')).toBeVisible();
+    await page.route('**/api/seed', async route => {
+      await expect(page.getByText('データを読み込み中...', {exact: true})).toBeVisible();
+      await route.continue();
+    });
+    await page.reload();
 
     await page.waitForSelector('text=/データ概要/', { timeout: 10000 });
 
@@ -149,7 +154,7 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('ページタイトルと説明文が表示される', async ({ page }) => {
     await expect(page.locator('h1', { hasText: 'ダッシュボード' })).toBeVisible();
 
-    const description = page.locator('p').filter({ hasText: /日本の教育現場における/ });
+    const description = page.locator('p').filter({ hasText: /生徒の学習データを生成・管理する/ });
     await expect(description).toBeVisible();
   });
 

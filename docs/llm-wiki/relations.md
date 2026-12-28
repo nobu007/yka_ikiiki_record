@@ -96,3 +96,30 @@ Repository: yka_ikiiki_record
 - Observation: The target checkout's installed `.git/hooks/commit-msg` invokes `python3 "$root/tools/commit_guard.py" --root "$root"`; the configured global hooksPath delegates to that repository hook.
 - Observation: At the failing checkout revision, that target path and `COMMIT_GUARD.json` were absent; directly invoking the reported path reproduced Python's `can't open file` error with exit code 2. The fix adds the pinned runtime and baseline config to the repository.
 - Observation: The baseline requires the repository-local guard runtime plus the registered environment and worker entry files. After these paths were staged, `python3 tools/commit_guard.py --root .` and the installed `commit-msg` hook both exited 0; the subsequent care commit also passed its hook.
+
+## vercel-project-wv1z-config
+- Status: confirmed
+- Relationship: operator — the stored Vercel project `yka-ikiiki-record-wv1z`
+  (Root Directory=`vite_app`) gates this repository's per-PR deploy check; the
+  repository cannot change that stored project setting from inside the repo.
+- Responsibility: the Vercel project owner owns Root Directory on wv1z; this
+  repository owns `vercel.json`, which has no `rootDirectory` key, so no
+  repository commit can redirect the stored project root.
+- Canonical sources: yka_ikiiki_record:`vercel.json`; PR #104 evidence artifact
+  `docs/ci/pr-103-repair-evidence.json` (commit 74e5da41, other branch) for the
+  Vercel bot project table.
+- Change rule: when the wv1z project Root Directory is cleared or corrected
+  (owner action on Vercel), rerun the blocked PR checks; until then the wv1z
+  context stays red for every PR head and must not be counted as a
+  repository-local CI defect.
+- Evidence: yka_ikiiki_record:vercel.json sha256:e1de9950d1399a4cc8a070653c09dd889ecc1871aef2118b71903d8d5e35d27d
+- Evidence: yka_ikiiki_record:output/20261228-022616-163478/proof.md sha256:28a631f3021c68fc85d95553d797d14f6e075dad8b78214366fd1dbcb9f68a6a
+- Observation: PR #107 (head 347c38f8) shows Vercel – yka-ikiiki-record-wv1z=FAILURE
+  while the four rootDirectory=null Vercel contexts report SUCCESS on the same head.
+- Observation: `vite_app` does not exist at any inspected head — `git cat-file -e
+  347c38f8:vite_app` fails and the GitHub contents API returns 404 for that path
+  (verified 2026-12-28, recorded in output/20261228-022616-163478/proof.md).
+- Follow-up: [ ] Vercel project owner — clear or correct Root Directory=`vite_app`
+  on project `yka-ikiiki-record-wv1z` (the Next.js app is at the repository root),
+  then rerun PR #107's checks. Completion condition: the wv1z context succeeds on a
+  head whose other Vercel contexts succeed, without a repository-side change.

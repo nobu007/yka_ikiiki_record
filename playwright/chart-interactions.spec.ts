@@ -14,16 +14,14 @@ test.describe('チャートインタラクションとアクセシビリティ -
 
   test('全てのチャートセクションが表示される', async ({ page }) => {
     const sections = page.locator('section.bg-white.rounded-lg.shadow-sm');
-    const count = await sections.count();
-
-    expect(count).toBeGreaterThanOrEqual(7);
+    // The dashboard can re-render after the heading first appears.
+    await expect.poll(() => sections.count()).toBeGreaterThanOrEqual(7);
   });
 
   test('チャートセクションにセクションタイトルがある', async ({ page }) => {
     const sectionTitles = page.locator('section h2');
 
-    const count = await sectionTitles.count();
-    expect(count).toBeGreaterThanOrEqual(3);
+    await expect.poll(() => sectionTitles.count()).toBeGreaterThanOrEqual(3);
 
     await expect(sectionTitles.first()).toBeVisible();
   });
@@ -36,8 +34,7 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('統計カードの数値が強調表示されている', async ({ page }) => {
     const boldNumbers = page.locator('.text-2xl.font-bold');
 
-    const count = await boldNumbers.count();
-    expect(count).toBeGreaterThanOrEqual(2);
+    await expect.poll(() => boldNumbers.count()).toBeGreaterThanOrEqual(2);
 
     await expect(boldNumbers.first()).toBeVisible();
   });
@@ -70,8 +67,7 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('グリッドレイアウトが正しく適用されている', async ({ page }) => {
     const grids = page.locator('.grid.grid-cols-1.lg\\:grid-cols-2');
 
-    const count = await grids.count();
-    expect(count).toBeGreaterThan(0);
+    await expect.poll(() => grids.count()).toBeGreaterThan(0);
 
     await expect(grids.first()).toBeVisible();
   });
@@ -79,10 +75,9 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('全セクションに一貫したスタイルが適用されている', async ({ page }) => {
     const sections = page.locator('section.bg-white.rounded-lg.shadow-sm');
 
-    const count = await sections.count();
-    expect(count).toBeGreaterThanOrEqual(7);
+    await expect.poll(() => sections.count()).toBeGreaterThanOrEqual(7);
 
-    for (let i = 0; i < Math.min(count, 3); i++) {
+    for (let i = 0; i < 3; i++) {
       await expect(sections.nth(i)).toBeVisible();
       await expect(sections.nth(i)).toHaveClass(/rounded-lg/);
       await expect(sections.nth(i)).toHaveClass(/shadow-sm/);
@@ -161,10 +156,9 @@ test.describe('チャートインタラクションとアクセシビリティ -
   test('セクション間の一貫したスペーシング', async ({ page }) => {
     const sections = page.locator('section');
 
-    const count = await sections.count();
-    expect(count).toBeGreaterThanOrEqual(3);
+    await expect.poll(() => sections.count()).toBeGreaterThanOrEqual(3);
 
-    for (let i = 0; i < Math.min(count, 3); i++) {
+    for (let i = 0; i < 3; i++) {
       await expect(sections.nth(i)).toBeVisible();
     }
   });

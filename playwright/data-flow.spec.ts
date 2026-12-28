@@ -1,4 +1,24 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+// Hold the real POST until the pending state has been observed.
+async function observeGeneration(page: Page, trigger: () => Promise<void>) {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/seed', async route => {
+    if (route.request().method() === 'POST') await pending;
+    await route.continue();
+  });
+  try {
+    await trigger();
+    await expect(page.getByText('テストデータを生成中...', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '生成中...' })).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(page.getByTestId('notification-banner')).toHaveAttribute('data-notification-type', 'success');
+  await expect(page.getByText('テストデータを生成中...', { exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: '初期データを生成' })).toBeEnabled();
+}
 
 test.describe('イキイキレコード デモ - E2Eテスト', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,25 +40,12 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     await page.goto('/dashboard');
     
     // ページタイトルの確認
-    await expect(page.getByText('ダッシュボード')).toBeVisible();
-    await expect(page.getByText('データ管理')).toBeVisible();
-    await expect(page.getByText('初期データを生成')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ダッシュボード/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'データ生成', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '初期データを生成' })).toBeVisible();
     
-    // データ生成ボタンのクリック
-    await page.getByRole('button', { name: '初期データを生成' }).click();
-    
-    // ローディング状態の確認
-    await expect(page.getByText('データ生成中...')).toBeVisible();
-    
-    // 成功通知の確認 (data-testidを使用したより信頼性の高いセレクタ)
-    // NOTE: 30s timeout accounts for database seed operations (10-15s in E2E environment),
-    // statistical calculations for 30 days × 20 students, and network latency in test environment
-    const notification = page.getByTestId('notification-banner');
-    await expect(notification).toBeVisible({ timeout: 60000 });
-    await expect(notification).toHaveAttribute('data-notification-type', 'success');
-    
-    // ローディング完了の確認
-    await expect(page.getByText('データ生成中...')).toBeHidden();
+    await observeGeneration(page, () => page.getByRole('button', { name: '初期データを生成' }).click());
+    await expect(page.getByRole('heading', { name: 'データ概要' })).toBeVisible();
   });
 
   test('使い方セクションの表示確認', async ({ page }) => {
@@ -47,8 +54,8 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     // 使い方セクションの確認
     await expect(page.getByText('使い方')).toBeVisible();
     await expect(page.getByText('「初期データを生成」ボタンをクリックしてテストデータを作成します')).toBeVisible();
-    await expect(page.getByText('生成には数秒かかる場合があります')).toBeVisible();
-    await expect(page.getByText('データが生成されると、統計情報がダッシュボードに表示されます')).toBeVisible();
+    await expect(page.getByText('グラフやチャートで生徒の感情データを確認できます')).toBeVisible();
+    await expect(page.getByText('生成が完了すると統計データが表示されます')).toBeVisible();
   });
 
   test('ボタンの状態変化', async ({ page }) => {
@@ -59,16 +66,7 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     // 初期状態では有効
     await expect(generateButton).toBeEnabled();
     
-    // クリックして無効化を確認
-    await generateButton.click();
-    await expect(generateButton).toBeDisabled();
-    await expect(generateButton).toHaveText('データ生成中...');
-    
-    // 完了後に再度有効化を確認
-    const notification = page.getByTestId('notification-banner');
-    await expect(notification).toBeVisible({ timeout: 60000 });
-    await expect(notification).toHaveAttribute('data-notification-type', 'success');
-    await expect(generateButton).toBeEnabled();
+    await observeGeneration(page, () => generateButton.click());
     await expect(generateButton).toHaveText('初期データを生成');
   });
 
@@ -77,15 +75,15 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     
     // デスクトップサイズ
     await page.setViewportSize({ width: 1200, height: 800 });
-    await expect(page.getByText('ダッシュボード')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ダッシュボード/ })).toBeVisible();
     
     // タブレットサイズ
     await page.setViewportSize({ width: 768, height: 1024 });
-    await expect(page.getByText('ダッシュボード')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ダッシュボード/ })).toBeVisible();
     
     // モバイルサイズ
     await page.setViewportSize({ width: 375, height: 667 });
-    await expect(page.getByText('ダッシュボード')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ダッシュボード/ })).toBeVisible();
   });
 
   test('キーボードナビゲーション', async ({ page }) => {
@@ -96,8 +94,7 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     await expect(page.getByRole('button', { name: '初期データを生成' })).toBeFocused();
     
     // Enterキーで実行
-    await page.keyboard.press('Enter');
-    await expect(page.getByText('データ生成中...')).toBeVisible();
+    await observeGeneration(page, () => page.keyboard.press('Enter'));
   });
 
   test('ページリロード時の状態保持', async ({ page }) => {
@@ -111,7 +108,7 @@ test.describe('イキイキレコード デモ - E2Eテスト', () => {
     
     // ページをリロード
     await page.reload();
-    await expect(page.getByText('ダッシュボード')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /ダッシュボード/ })).toBeVisible();
     await expect(page.getByRole('button', { name: '初期データを生成' })).toBeVisible();
   });
 

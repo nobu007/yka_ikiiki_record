@@ -1,0 +1,64 @@
+{
+  "schema": "verify-fix-proof/v1",
+  "stage": "verify",
+  "run_id": "20261228-050703-683455",
+  "task_id": "tas-task-afe74284800736a6ac2b9f0007b8d35fe9f97a526b053a99eb0ab388d89dfb1e",
+  "fix_under_test": {
+    "commit": "ae7db77fc182d280b07b20a4570867198b8cc07f (fix(ci): strip trailing whitespace from committed TAS proof artifacts) followed by f2d4c31a on run branch ai/yka_ikiiki_record-main/instruction-20261228-050703-683455",
+    "original_error": "PR #109 failed CI at head 510aeeffc063b1f60b9ea95059e627f084420ada: ci/woodpecker/pr/woodpecker (woodpecker 'ci' step = bash scripts/ci/check.sh, whose classify/routing.cjs runs git diff --check <merge-base> HEAD) and Vercel - yka-ikiiki-record-wv1z"
+  },
+  "ac1_reproduction_and_postfix": {
+    "reproduce_original_error": {
+      "command": "git diff --check 1c5c765c 510aeeff",
+      "exit_code": 2,
+      "stderr_excerpt": "output/20261228-030136-786916/proof.md:14: trailing whitespace.\n+Vercel Preview Comments\tpass\t0\thttps://vercel.com/github\t",
+      "verdict": "Original PR #109 woodpecker failure class reproduced independently at the exact recorded head sha (branch tas/auto/dispatch-da048cc5dad64e269f1b63535cb43d3d)."
+    },
+    "postfix_pinned_base": {
+      "command": "git diff --check 1c5c765c HEAD (HEAD=f2d4c31a)",
+      "exit_code": 0,
+      "verdict": "PASS - no whitespace errors in the entire base..head diff range"
+    },
+    "postfix_live_merge_base": {
+      "command": "MB=$(git merge-base origin/main HEAD)  # -> f869c364b8b6ab068ae79b63f7b268a3ca1f4dbe; git diff --check $MB HEAD",
+      "exit_code": 0,
+      "verdict": "PASS against live origin/main (f869c364, which itself carries the 020613 trailing-space defect); the run-branch diff corrects that line, so a PR from this branch passes the woodpecker 'ci' check."
+    }
+  },
+  "ac2_full_check_sh": {
+    "command": "bash scripts/ci/check.sh",
+    "exit_code": 0,
+    "node_tests": "tests 8, suites 2, pass 8, fail 0, cancelled 0, skipped 0",
+    "classify_output": "{\"base\":\"f869c364b8b6ab068ae79b63f7b268a3ca1f4dbe\",\"head\":\"f2d4c31a886ac6ce0f653ef2204de7027add9646\",\"paths\":[\"docs/ci/pr-103-repair-evidence.json\",\"output/20261228-020613-386777/proof.md\",\"output/20261228-030136-786916/proof.md\",\"output/20261228-045909-843027/proof.md\"],\"scope\":\"documentation-and-ci-policy\"}",
+    "yaml_json_structure": "CI YAML / JSON structure: passed",
+    "lane_note": "Scope documentation-and-ci-policy: product build/lint/jest/e2e not required by the repo's own CI policy (early exit as designed)."
+  },
+  "ac3_node_selectors_direct": {
+    "command": "node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs",
+    "exit_code": 0,
+    "result": "tests 8, pass 8, fail 0; declared selectors observed passing: routing.test.cjs::vercel-ignore fallback base::{skips planning-only change against origin/main merge-base, builds when application source changed, skips build for documentation-only changes like PR #97}, verify-vercel-ignore-prs.test.cjs::verify-vercel-ignore-prs::stale script exits 1 and fixed script exits 0 on docs-only change"
+  },
+  "ac4_byte_level_evidence": {
+    "formerly_offending_line_1": {
+      "path": "output/20261228-020613-386777/proof.md:3",
+      "before_cat_A": "Task ID: `tas-task-...b2bdb`  $   (two trailing spaces; diff of ae7db77f shows the trailing spaces stripped)",
+      "after_cat_A": "Task ID: `tas-task-f7d44298983d9e479ffcb63a60a2056536885c85477696df2e666cc6a3eb2bdb`$  - line ends immediately after the closing backtick, no trailing bytes"
+    },
+    "formerly_offending_line_2": {
+      "path": "output/20261228-030136-786916/proof.md:14",
+      "before_cat_A": "Vercel Preview Comments^Ipass^I0^Ihttps://vercel.com/github^I$   (trailing TAB; reproduced from git show 510aeeff)",
+      "after_cat_A": "line 14 (Vercel - yka-ikiiki-record-wv1z row region, lines 12-16 inspected) ends with `--logs$` / plain `$` terminators - no trailing TAB or spaces"
+    },
+    "command": "sed -n '1,5p' output/20261228-020613-386777/proof.md | cat -A ; sed -n '12,16p' output/20261228-030136-786916/proof.md | cat -A ; git diff --check 1c5c765c HEAD -> exit 0 (range-level confirmation)"
+  },
+  "ac5_external_boundary_vercel_wv1z": {
+    "finding": "Vercel project yka-ikiiki-record-wv1z has RootDirectory='vite_app' (docs/ci/pr-103-repair-evidence.json github_observations.vercel_bot_comment) while `vite_app/` does NOT exist anywhere in this repository (ls -d vite_app -> absent; only reference is the evidence JSON itself). The repository root is the Next.js app (vercel.json framework=nextjs, buildCommand pnpm exec prisma generate && npx next build).",
+    "verdict": "External misconfiguration on the Vercel project (owner action: fix the wv1z project Root Directory or remove the stale project). NOT fixable from inside this repo; not claimed fixed.",
+    "pr_head_state_caveat": "Remote PR #107/#109 branch heads (e.g. 510aeeff on tas/auto/dispatch-da048cc5dad64e269f1b63535cb43d3d) still carry the trailing whitespace and remain red until the TAS control-plane publish lane lands this fix and refreshes/re-points those PRs; worker-side push is out of scope (LOOP.md ownership rule)."
+  },
+  "regressions": [],
+  "unverified": [
+    "Live remote re-run of ci/woodpecker on a PR containing this fix (requires control-plane publish lane; local reproduction of the exact command chain is the recorded equivalent).",
+    "Vercel wv1z check state (external system; evidence is the recorded bot comment projection in docs/ci/pr-103-repair-evidence.json)."
+  ]
+}

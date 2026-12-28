@@ -1,0 +1,38 @@
+{
+  "schema": "pr-111-wv1z-investigation/v1",
+  "task_id": "tas-task-11be24cab10855e63eaa13ad2311dda1525e73a97220fddebd61a5f0bdf35f58",
+  "observed_at": "2026-12-28T05:56:39Z",
+  "target": {
+    "pr": 111,
+    "head_sha": "ca2103a03b2573ad8f04801df5c8864a5a53ef57",
+    "base_sha": "f869c364b8b6ab068ae79b63f7b268a3ca1f4dbe",
+    "repo": "nobu007/yka_ikiiki_record"
+  },
+  "gh_checks": [
+    {"context": "Vercel – yka-ikiiki-record-wv1z", "state": "fail", "details_url": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-wv1z/BfnPSLn3gKF46YvSDFYymEHgMMku", "output": "Deployment has failed — run this Vercel CLI command: npx vercel inspect dpl_BfnPSLn3gKF46YvSDFYymEHgMMku --logs"},
+    {"context": "Vercel – yka-ikiiki-record", "state": "pass", "output": "Deployment has completed"},
+    {"context": "Vercel – yka-ikiiki-record-hmbh", "state": "pass", "output": "Deployment has completed"},
+    {"context": "Vercel – yka-ikiiki-record-nxz8", "state": "pass", "output": "Deployment has completed"},
+    {"context": "Vercel – yka-ikiiki-record-r26q", "state": "pass", "output": "Deployment has completed"},
+    {"context": "Vercel Preview Comments", "state": "pass"},
+    {"context": "ci/woodpecker/pr/woodpecker", "state": "pending", "output": "Pipeline is running", "observed_at": "2026-12-28T05:56:39Z"}
+  ],
+  "vercel_bot_comment_projects": [
+    {"name": "yka-ikiiki-record-wv1z", "rootDirectory": "vite_app", "nextCommitStatus": "FAILED", "inspectorUrl": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-wv1z/BfnPSLn3gKF46YvSDFYymEHgMMku"},
+    {"name": "yka-ikiiki-record", "rootDirectory": null, "nextCommitStatus": "DEPLOYED", "inspectorUrl": "https://vercel.com/nobu007s-projects/yka-ikiiki-record/H2qjPWsiXhgALPLj1JCu9oyQwfhf"},
+    {"name": "yka-ikiiki-record-r26q", "rootDirectory": null, "nextCommitStatus": "DEPLOYED", "inspectorUrl": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-r26q/2q2o3fzx1XZMhfkcPH9FYwmRnymB"},
+    {"name": "yka-ikiiki-record-nxz8", "rootDirectory": null, "nextCommitStatus": "DEPLOYED", "inspectorUrl": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-nxz8/69L79hQ1hb4MfgDMxZDKPQnphhmC"},
+    {"name": "yka-ikiiki-record-hmbh", "rootDirectory": null, "nextCommitStatus": "DEPLOYED", "inspectorUrl": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-hmbh/DNQ2uBRmhM1f6f74iP1EREt5Ncgw"}
+  ],
+  "reproductions": {
+    "vite_app_absent_at_head": {"command": "git cat-file -e ca2103a03b2573ad8f04801df5c8864a5a53ef57:vite_app", "exit_code": 128, "output": "fatal: path 'vite_app' does not exist in 'ca2103a0'"},
+    "vercel_json_no_root_directory": {"command": "git show ca2103a03b2573ad8f04801df5c8864a5a53ef57:vercel.json", "rootDirectory_key_present": false, "framework": "nextjs", "identical_to_base_f869c364": true},
+    "ignore_command_probe": {"worktree": "detached temporary worktree at ca2103a03b2573ad8f04801df5c8864a5a53ef57 (removed after probe)", "command": "VERCEL_GIT_PREVIOUS_SHA= node scripts/ci/routing.cjs vercel-ignore", "exit_code": 1, "output": "Planning-only scope not proven: build normally.", "trigger_path": "src/utils/statsCalculator.aggregation.test.ts is a non-policy changed path in git diff --name-only f869c364..ca2103a0, so an application build is legitimately requested for this head"},
+    "changed_paths_f869c364_to_ca2103a0": ["docs/ci/pr-103-repair-evidence.json", "docs/llm-wiki/relations.md", "output/20261228-020613-386777/proof.md", "output/20261228-030136-786916/proof.md", "output/20261228-045909-843027/proof.md", "output/20261228-050703-683455/proof.json", "output/20261228-051240-708012/proof.md", "scripts/ci/check.sh", "scripts/ci/pr-107-regression.test.cjs", "scripts/ci/routing.cjs", "src/utils/statsCalculator.aggregation.test.ts"]
+  },
+  "unverified": [
+    "Vercel-side deployment logs for dpl_BfnPSLn3gKF46YvSDFYymEHgMMku were not inspected: no Vercel auth token on this host (~/.local/share/com.vercel.cli/config.json contains only usedBefore; no vercel CLI on PATH).",
+    "ci/woodpecker/pr/woodpecker was still 'Pipeline is running' (pending) at 2026-12-28T05:56:39Z; its final result is not claimed.",
+    "The stored Vercel project setting Root Directory=vite_app on yka-ikiiki-record-wv1z is Vercel-account state; the per-project table comes from the vercel bot's own PR #111 comment, not from direct Vercel console access."
+  ]
+}

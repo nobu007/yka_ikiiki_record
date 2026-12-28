@@ -65,7 +65,10 @@ try {
     // policy tooling with no application surface; leaving it out routed
     // PR #96's docs+guard diff to the application lane (PR #96).
     if (path.startsWith('docs/') || path.endsWith('.md')) return true;
-    if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh', 'tools/commit_guard.py'].includes(path)) return true;
+    // The PR #107 regression suite is CI policy tooling in the same lane as
+    // check.sh; without this entry a docs+test PR routes to the application
+    // lane and the pre-existing jest failure there blocks it (PR #107).
+    if (['.woodpecker.yml', '.github/workflows/ci.yml', '.github/workflows/infrastructure.yml', 'scripts/ci/routing.cjs', 'scripts/ci/check.sh', 'scripts/ci/pr-107-regression.test.cjs', 'tools/commit_guard.py'].includes(path)) return true;
     return path === 'vercel.json' && vercelConfigOnly(base);
   }
   const docsOnly = paths.length > 0 && paths.every(policyOnly);
@@ -77,6 +80,13 @@ try {
   git('diff', '--check', base, 'HEAD');
   console.log(JSON.stringify({ base, head: git('rev-parse', 'HEAD'), paths, scope: docsOnly ? 'documentation-and-ci-policy' : 'application' }));
 } catch (error) {
+  // Surface the failing gate's own output: `git diff --check` prints the
+  // offending file and line to stdout, which execFileSync otherwise
+  // discards, so a red CI run would show only a bare "Command failed"
+  // (PR #107's trailing-whitespace failure needed manual reproduction to
+  // locate the file). Exit codes, checks and scope are unchanged.
+  const detail = (error.stdout || '').toString().trim();
+  if (detail) console.error(detail);
   // Missing history/configuration cannot suppress an application build.
   if (mode === 'vercel-ignore') {
     console.log('Could not read the compared Git revisions: build normally.');

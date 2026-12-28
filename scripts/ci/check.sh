@@ -6,7 +6,7 @@ bash -n scripts/ci/check.sh
 # allowlist divergence, stale fallback base, per-PR verifier). Runs in BOTH
 # lanes: the documentation lane early-exits below, so without this line the
 # suite would only ever run when invoked manually.
-node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs
+node --test scripts/ci/routing.test.cjs scripts/ci/verify-vercel-ignore-prs.test.cjs scripts/ci/pr-107-regression.test.cjs
 node scripts/ci/routing.cjs classify > /tmp/yka-ci-scope.json
 cat /tmp/yka-ci-scope.json
 python3 - <<'PY'

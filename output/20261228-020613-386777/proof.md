@@ -1,6 +1,6 @@
 # PR #95 merge-conflict root-cause proof
 
-Task ID: `tas-task-f7d44298983d9e479ffcb63a60a2056536885c85477696df2e666cc6a3eb2bdb`  
+Task ID: `tas-task-f7d44298983d9e479ffcb63a60a2056536885c85477696df2e666cc6a3eb2bdb`
 Observed: 2026-12-28. Investigation only; repository source files were not edited.
 
 ## AC1 — reproduce the reported merge

@@ -8,23 +8,29 @@ import {
 } from "./statsCalculator";
 
 describe("statsCalculator Aggregation Functions", () => {
-  const testDate = new Date("2025-05-23T10:00:00.000Z");
+  // Timezone-independent fixture: construct dates from local components so
+  // calculateDayOfWeekStats (which groups by local date.getDay()) sees the
+  // same weekday on every runner. The previous UTC-anchored strings
+  // ("2025-05-23T15:00:00.000Z" etc.) made the saturday/friday grouping
+  // hold only in UTC+9; on the UTC woodpecker runner the 15:00Z 05-23 record fell
+  // back to friday and the test failed (pipeline 71: expected 3, got 3.5).
+  const testDate = new Date(2025, 4, 23, 10, 0, 0);
   const testEmotions = [
     { date: testDate, emotion: 3, student: 0, hour: 10 },
     {
-      date: new Date("2025-05-23T15:00:00.000Z"),
+      date: new Date(2025, 4, 24, 15, 0, 0),
       emotion: 4,
       student: 0,
       hour: 15,
     },
     {
-      date: new Date("2025-05-24T10:00:00.000Z"),
+      date: new Date(2025, 4, 24, 10, 0, 0),
       emotion: 2,
       student: 1,
       hour: 10,
     },
     {
-      date: new Date("2025-05-24T20:00:00.000Z"),
+      date: new Date(2025, 4, 25, 20, 0, 0),
       emotion: 5,
       student: 1,
       hour: 20,
@@ -81,10 +87,10 @@ describe("statsCalculator Aggregation Functions", () => {
       const result = calculateDayOfWeekStats(testEmotions);
       expect(result).toHaveLength(7);
 
-      // 2025-05-23T10:00:00.000Zは金曜日 (emotion: 3)
-      // 2025-05-23T15:00:00.000Zは土曜日 (emotion: 4)
-      // 2025-05-24T10:00:00.000Zは土曜日 (emotion: 2)
-      // 2025-05-24T20:00:00.000Zは日曜日 (emotion: 5)
+      // 2025-05-23 10:00 (local) は金曜日 (emotion: 3)
+      // 2025-05-24 15:00 (local) は土曜日 (emotion: 4)
+      // 2025-05-24 10:00 (local) は土曜日 (emotion: 2)
+      // 2025-05-25 20:00 (local) は日曜日 (emotion: 5)
       const friday = result.find((s) => s.day === "金");
       const saturday = result.find((s) => s.day === "土");
       const sunday = result.find((s) => s.day === "日");

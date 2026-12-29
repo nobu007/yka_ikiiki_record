@@ -1,0 +1,94 @@
+{
+  "schema": "pr-fix-stage-evidence/v1",
+  "task_id": "tas-task-b7ff06977a6721740dbd5f6d13547b4d6eceadd934e8dd5c4838fb2273e80a97",
+  "criteria": ["AC1", "AC2"],
+  "checked_at_utc": "2026-12-23T16:41:36Z",
+  "reported_failure": {
+    "repository": "nobu007/yka_ikiiki_record",
+    "pr": 105,
+    "pr_url": "https://github.com/nobu007/yka_ikiiki_record/pull/105",
+    "state": "open",
+    "head_sha": "bcfa0b24b000a8709b9e23abf576d83ab152c229",
+    "base_sha": "1c5c765c379e45dc2d881dc2941dcedff5c5ca3a",
+    "head_branch": "tas/auto/skill-OI-20261224-09",
+    "base_branch": "main",
+    "combined_status": "failure",
+    "status_source": "https://api.github.com/repos/nobu007/yka_ikiiki_record/commits/bcfa0b24b000a8709b9e23abf576d83ab152c229/status",
+    "statuses": [
+      {"context": "Vercel – yka-ikiiki-record-nxz8", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-r26q", "state": "success"},
+      {"context": "ci/woodpecker/pr/woodpecker", "state": "success"},
+      {"context": "Vercel – yka-ikiiki-record-hmbh", "state": "success"},
+      {
+        "context": "Vercel – yka-ikiiki-record-wv1z",
+        "state": "failure",
+        "description": "Deployment has failed — run this Vercel CLI command: npx vercel inspect dpl_7mxVfwB2PYjBTfhXMbfvusdSi1Cb --logs",
+        "target_url": "https://vercel.com/nobu007s-projects/yka-ikiiki-record-wv1z/7mxVfwB2PYjBTfhXMbfvusdSi1Cb"
+      },
+      {"context": "Vercel – yka-ikiiki-record", "state": "success"}
+    ],
+    "pr_diff": {
+      "comparison_url": "https://api.github.com/repos/nobu007/yka_ikiiki_record/compare/1c5c765c379e45dc2d881dc2941dcedff5c5ca3a...bcfa0b24b000a8709b9e23abf576d83ab152c229",
+      "changed_paths": [
+        "ORDER.md",
+        "REPO_METADATA.json",
+        "docs/GOAL.md",
+        "docs/GOAL_LONG_TERM.md",
+        "docs/MILESTONES.md",
+        "docs/dot-worker-instructions.md"
+      ]
+    }
+  },
+  "vercel_bot_metadata": {
+    "comment_id": 7999786549,
+    "comment_url": "https://github.com/nobu007/yka_ikiiki_record/pull/105#issuecomment-7999786549",
+    "author": "vercel[bot]",
+    "updated_at": "2026-12-23T16:15:26Z",
+    "projects": [
+      {"name": "yka-ikiiki-record", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+      {"name": "yka-ikiiki-record-r26q", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+      {"name": "yka-ikiiki-record-wv1z", "rootDirectory": "vite_app", "nextCommitStatus": "FAILED"},
+      {"name": "yka-ikiiki-record-nxz8", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"},
+      {"name": "yka-ikiiki-record-hmbh", "rootDirectory": null, "nextCommitStatus": "DEPLOYED"}
+    ]
+  },
+  "repository_configuration": {
+    "comparison_checkout_sha": "1c5c765c379e45dc2d881dc2941dcedff5c5ca3a",
+    "vercel_config_paths": ["vercel.json"],
+    "vercel_json_framework": "nextjs",
+    "vercel_json_keys": ["buildCommand", "devCommand", "installCommand", "framework", "regions", "env", "build", "ignoreCommand"],
+    "rootDirectory_key_present": false,
+    "package_json_build_script": "next build",
+    "next_app_entry": "src/app/page.tsx",
+    "head_path_observations": {
+      "vite_app": {"result": "404 Not Found", "source": "https://api.github.com/repos/nobu007/yka_ikiiki_record/contents/vite_app?ref=bcfa0b24b000a8709b9e23abf576d83ab152c229"},
+      "src/app/page.tsx": {"result": "present", "source": "https://api.github.com/repos/nobu007/yka_ikiiki_record/contents/src/app/page.tsx?ref=bcfa0b24b000a8709b9e23abf576d83ab152c229"}
+    }
+  },
+  "root_cause": {
+    "summary": "The failing Vercel project was configured with Root Directory `vite_app`, while the PR head has the Next.js app and Vercel configuration at the repository root and no `vite_app` path. The other four Vercel projects on the same head had rootDirectory null and reported DEPLOYED. This identifies a Vercel project configuration mismatch rather than a repository code defect or a generic transient runner failure.",
+    "internal_failed_build_step": "unknown; the detailed deployment log was not available in this run"
+  },
+  "why_repository_code_or_configuration_cannot_safely_fix_it": {
+    "explanation": "Root Directory is a per-project setting in Vercel Project Settings. This repository's checked-in `vercel.json` has no `rootDirectory` property, and the Vercel `vercel.json` configuration reference does not list one. Adding an unsupported repository key would not reliably change the affected project's stored Root Directory; the project setting must be corrected through Vercel's project settings or an authorized Vercel project-management operation.",
+    "official_sources": [
+      "https://vercel.com/docs/project-configuration/project-settings",
+      "https://vercel.com/docs/builds/configure-a-build#root-directory",
+      "https://vercel.com/docs/project-configuration/vercel-json"
+    ]
+  },
+  "fix_plan": "An authorized Vercel project administrator must clear the `vite_app` Root Directory override (use the repository root) for project `yka-ikiiki-record-wv1z`; then the normal Vercel integration can evaluate the deployment again. No Vercel project setting or deployment was changed or retried by this run.",
+  "verification": {
+    "github_pr_and_status": "read from the GitHub API for the pinned PR head",
+    "project_metadata": "read from the Vercel bot comment on PR #105",
+    "root_directory_path_check": "GitHub contents API returned 404 for `vite_app` and returned `src/app/page.tsx` for the same head",
+    "repo_config_review": "`vercel.json`, `package.json`, and `src/app/page.tsx` inspected at the checkout matching PR base; PR comparison contains only six documentation/planning paths",
+    "local_tests": "not run; no application code was changed",
+    "vercel_cli": "unavailable on this host; the suggested `vercel inspect ... --logs` step was not run"
+  },
+  "unverified": [
+    "The first internal Vercel build substep that failed, because deployment logs were not retrieved.",
+    "Whether the Vercel project setting has since been corrected or a new deployment passes; no project setting change or redeployment was performed."
+  ],
+  "fix_applied": false
+}

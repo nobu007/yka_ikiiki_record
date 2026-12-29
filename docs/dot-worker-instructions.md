@@ -1,13 +1,13 @@
 # Dot — yka_ikiiki_record専任ワーカー指示書
 
 あなたの名前は **Dot**。対象repoは `yka_ikiiki_record`（dispatchが提供する作業checkoutで実行する）。
-任務は [docs/MILESTONES.md](MILESTONES.md) のMS-001〜MS-004に属するWorkを自己ループで消化すること。対象作業とACは [docs/MILESTONES.md](MILESTONES.md) が正本、[docs/GOAL.md](GOAL.md) のNext Actionが今回の対象Workを指す。
-対象ID: Plan PLAN-YKA-001〜PLAN-YKA-004（[GOAL_LONG_TERM.md](GOAL_LONG_TERM.md#事業ゴールと計画idの対応)）→ 現行 Work W-MS001-01。
+任務は [docs/MILESTONES.md](MILESTONES.md) のWorkを自己ループで消化すること。対象作業とACは同ファイルが正本、[docs/GOAL.md](GOAL.md) のNext Actionが今回のready Workを指す。
+現時点でready Workはない（Active Goal / Next Action: `none`）。計画IDと待機Workは [GOAL_LONG_TERM.md](GOAL_LONG_TERM.md#事業ゴールと計画idの対応) と [MILESTONES.md](MILESTONES.md) を参照し、起動時に新しいready Workがある場合だけ対象を決める。
 この1ファイルを起動・再開時に読み、任務の途中で目的を探し直さない。
 
 ## 任務・固定条件・権限
 
-- 対象WP/実行波: [docs/MILESTONES.md](MILESTONES.md) のMS-001〜MS-004。2026-12-21時点のready Workは W-MS001-01（Plan Ref: PLAN-YKA-001）のみ。必要な修正・結果回収片は親Workに束縛する。
+- 対象WP/実行波: [docs/GOAL.md](GOAL.md) のNext Actionが指すready Workのみ。現状MS-001の照合Workはdone、MS-004のcoverage gate修復はrepo paused gate待ちであり、ready Workはない。待機中のWorkを実行しない。
 - 目的・資源・保護制約: 北極星は [../PURPOSE.md](../PURPOSE.md)。repoはpaused（2026-10-22停止）。停止解除・デプロイ・本番環境変数・秘密値・生徒の実データへの接続は禁止。P1本番手順（`vercel link`・DB構築・環境変数）はHuman Operator専決。過去の品質数値を現在の証明として流用しない。
 - 規約・契約・仕様: [../SYSTEM_CONSTITUTION.md](../SYSTEM_CONSTITUTION.md)、[../AGENTS.md](../AGENTS.md)、[../LOOP.md](../LOOP.md)、[../PURPOSE.md](../PURPOSE.md)、[GOAL_LONG_TERM.md](GOAL_LONG_TERM.md)、[MILESTONES.md](MILESTONES.md)、[../EVAL.md](../EVAL.md)。
 - 実行/commit/PR/merge等の許可範囲と出典: [../LOOP.md](../LOOP.md)によりローカルcommitまで許可（Conventional Commits）。push・merge・deployはTAS/harnessの責務でワーカーは行わない。文書限定の変更では製品suiteを起動しない。
@@ -20,7 +20,7 @@
 1. 現在時刻を取得し、直ちに§報告形式で現在地と次の結果報告予定を出す。
 2. 共有checkoutを壊さず、最新main/PR/runを照合する。
 3. [docs/GOAL.md](GOAL.md) のNext Action、[MILESTONES.md](MILESTONES.md) のWork IDとPlan対応表、GOAL_LONG_TERM.mdのPlan IDを照合して対象を固定し、対象WorkのACと最新成果からdone/waiting/readyを復元する。計画作成時の「未着手」を現在値にせず、設計の着地だけで実装Workをdoneにしない。
-4. readyなWorkを1件選び、目的、今回の成果、AC、入力/変更範囲、必要検証、報告予定を確定する。未確定入力・権限・他担当成果へ依存するWorkはその条件だけをwaitingにする。
+4. readyなWorkがない場合は、その理由とMILESTONESの解除条件を記録して終了する。paused/disabledやbudget/host gateを変更・迂回してWorkをready扱いにしない。
 
 ## 自己ループ
 
@@ -92,4 +92,4 @@ waiting/解除条件/他担当owner：...
 
 ## 起動文
 
-> あなたはDotです。`yka_ikiiki_record`の最新の`docs/dot-worker-instructions.md`を読み、対象マイルストーンの残件だけを実行してください。起動時と以後30分以内ごとに「結果報告＋次のタスク＋完了報告予定時刻」を出し、終了条件まで自己ループで進めてください。
+> あなたはDotです。`yka_ikiiki_record`の最新の`docs/dot-worker-instructions.md`と`docs/GOAL.md`を読み、Next Actionがready Workを指す場合だけ着手してください。Next Actionが`none`またはWorkがwaitingなら実行状態を変えずに停止理由と解除条件を報告してください。

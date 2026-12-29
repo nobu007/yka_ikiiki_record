@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-20T20:52:25Z",
+  "verified_at": "2026-12-23T16:06:37Z",
   "long_term": {
     "summary": "教育現場で生徒の心の成長と学級文化を可視化し、本番利用・PostgreSQL永続化・耐久性・品質監視を実際の証拠で満たす。既存P1→P2→P3の順を維持する。",
     "source": "docs/GOAL_LONG_TERM.md",
-    "source_hash": "git-blob:9e9d925fd13d9e85b4a058e0429ec70e065b29b5",
-    "updated_at": "2026-12-21"
+    "source_hash": "git-blob:807b4b84843d131ff909f88a2a7f728b784b937f",
+    "updated_at": "2026-12-24"
   },
   "short_term": {
-    "summary": "約30分の読み取り照合で、現行コミット・停止した評価/着地段階・既存P1のデプロイ前提と受入証拠を対応づけ、不明と不足を記録する。停止解除やデプロイは行わない。",
+    "summary": "MS-001の読み取りWorkは完了したが元run artifactは未発見。MS-004のcoverage gate修復はrepo pausedで待機中。Active GoalとNext Actionはnone。",
     "source": "ORDER.md",
-    "source_hash": "git-blob:0e7ae423b010f5907dade6a7f5a9c054f196ac1b",
-    "updated_at": "2026-12-21",
-    "status": "not_started"
+    "source_hash": "git-blob:ae202da3f9b6ee76513053a2c998ba418d30a5ed",
+    "updated_at": "2026-12-24",
+    "status": "blocked"
   }
 }

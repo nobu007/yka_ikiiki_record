@@ -1,0 +1,107 @@
+{
+  "schema": "investigation-proof/v1",
+  "observed_at": "2026-12-29T03:10:53Z",
+  "repo": "nobu007/yka_ikiiki_record",
+  "worktree_head": "6faeb0ff7dd9754c392eff1a7a062790047c3c5f",
+  "pr_status_rollups": {
+    "pr_108": {
+      "head": "66f8974c69a8d448f68d0dac5c7e99c163370d6c",
+      "state": "OPEN",
+      "statuses": [
+        {
+          "context": "Vercel – yka-ikiiki-record-wv1z",
+          "state": "failure"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-nxz8",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-r26q",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-hmbh",
+          "state": "success"
+        },
+        {
+          "context": "ci/woodpecker/pr/woodpecker",
+          "state": "success"
+        }
+      ]
+    },
+    "pr_115": {
+      "head": "cfd5a67fd3a112104206b5dc38b749b3e13a0c72",
+      "state": "OPEN",
+      "statuses": [
+        {
+          "context": "Vercel – yka-ikiiki-record-wv1z",
+          "state": "failure"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-nxz8",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-hmbh",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-r26q",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record",
+          "state": "success"
+        },
+        {
+          "context": "ci/woodpecker/pr/woodpecker",
+          "state": "success"
+        }
+      ]
+    },
+    "pr_116": {
+      "head": "b80ed95e23c4aaec209468c92dcdba41b8c059ab",
+      "state": "OPEN",
+      "statuses": [
+        {
+          "context": "Vercel – yka-ikiiki-record-wv1z",
+          "state": "failure"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-nxz8",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-r26q",
+          "state": "success"
+        },
+        {
+          "context": "Vercel – yka-ikiiki-record-hmbh",
+          "state": "success"
+        },
+        {
+          "context": "ci/woodpecker/pr/woodpecker",
+          "state": "success"
+        }
+      ]
+    }
+  },
+  "vite_app_absent_at_heads": {
+    "66f8974c": "absent",
+    "cfd5a67f": "absent",
+    "b80ed95e": "absent"
+  },
+  "vercel_json_rootDirectory_key_present": true,
+  "pr108_vercel_bot_wv1z_row_stripped": "yka-ikiiki-record-wv1z",
+  "regression_suite_result": "node --test scripts/ci/pr-107-regression.test.cjs -> 5 pass, 0 fail (includes 'vercel config consistency (external wv1z Root Directory boundary)' suite)",
+  "conclusion": "Only 'Vercel - yka-ikiiki-record-wv1z' fails on all three heads while all rootDirectory=null Vercel projects and ci/woodpecker succeed; vite_app is absent at every head and vercel.json claims no rootDirectory, so the failure source is the stored Vercel project setting (Root Directory=vite_app per docs/ci/pr-103-repair-evidence.json), not repository content."
+}
